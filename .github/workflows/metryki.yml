@@ -1,0 +1,79 @@
+# Grafiki ze statystykami profilu (lowlighter/metrics, wersja v3.34 przypięta do commita).
+# Uruchamia się raz dziennie, po każdej zmianie w gałęzi main i ręcznie (Actions -> Run workflow).
+# Potrzebuje sekretu METRICS_TOKEN (token GitHuba właściciela) - wkleja go właściciel w ustawieniach repo.
+name: Metryki profilu
+on:
+  schedule: [{ cron: "0 3 * * *" }]
+  workflow_dispatch:
+  push: { branches: [main], paths-ignore: ["metryki/**"] }
+permissions:
+  contents: write
+concurrency: metryki
+env:
+  NEON_CSS: >-
+    svg { color:#b9b3cf; font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif; }
+    svg > foreignObject > div, #metrics-end { background:#0b0716; }
+    h2, h2.field { color:#ff4f8b; letter-spacing:.02em; }
+    h2 svg, h2.field svg { fill:#ff4f8b; }
+    .field svg { fill:#7fe3ff; }
+    a, .field a { color:#7fe3ff; }
+    small, .footnote { color:#8f88a8; }
+jobs:
+  metryki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kalendarz izometryczny (kamienice z commitów)
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: metryki/kalendarz.svg
+          base: ""
+          config_timezone: Europe/Warsaw
+          config_display: large
+          plugin_isocalendar: yes
+          plugin_isocalendar_duration: full-year
+          extras_css: >-
+            ${{ env.NEON_CSS }}
+            section .row svg { filter: hue-rotate(195deg) saturate(1.7) brightness(1.15); }
+
+      - name: Języki
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: metryki/jezyki.svg
+          base: ""
+          config_timezone: Europe/Warsaw
+          plugin_languages: yes
+          plugin_languages_sections: most-used
+          plugin_languages_details: bytes-size, percentage
+          plugin_languages_limit: 6
+          plugin_languages_colors: "python:#ffd84a, javascript:#ff4f8b, typescript:#7fe3ff, html:#ffb547, css:#d98bff, shell:#3dff8a"
+          extras_css: ${{ env.NEON_CSS }}
+
+      - name: Kiedy pracuję
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: metryki/nawyki.svg
+          base: ""
+          config_timezone: Europe/Warsaw
+          plugin_habits: yes
+          plugin_habits_facts: no
+          plugin_habits_charts: yes
+          plugin_habits_days: 30
+          extras_css: >-
+            ${{ env.NEON_CSS }}
+            .chart-bars .bar, .bar { background:#ff4f8b; fill:#ff4f8b; }
+
+      - name: Wkład w repozytoria
+        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
+        with:
+          token: ${{ secrets.METRICS_TOKEN }}
+          filename: metryki/wklad.svg
+          base: ""
+          config_timezone: Europe/Warsaw
+          plugin_notable: yes
+          plugin_notable_from: all
+          plugin_notable_repositories: yes
+          plugin_notable_self: yes
+          extras_css: ${{ env.NEON_CSS }}

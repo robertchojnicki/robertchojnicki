@@ -63,27 +63,34 @@ def ustaw_motyw(nazwa):
 
 ustaw_motyw("ciemny")
 
+# Teksty grafik po angielsku (decyzja właściciela 10.12.2026). Aplikacja działająca po polsku dostaje
+# krótką etykietę języka: pole "po_polsku" w danych projektu.
+ETYKIETA_PL = "Polish-language app"
+
 PROJEKTY = [
     {
         "id": "akitara",
         "nazwa": "Akitara",
         "ikona": None,
-        "opis": ["Studio krótkich filmów animowanych,", "prowadzone we dwóch, dla kilku kanałów", "tematycznych. Scenariusz i animację", "tworzą agenci AI, a każdy film przed", "publikacją zatwierdza człowiek."],
-        "tagi": "Remotion · TypeScript · agenci AI",
+        "opis": ["A studio for short animated films,", "run by two people for several themed", "channels. AI agents write the scripts", "and do the animation; a person approves", "every film before it is published."],
+        "tagi": "Remotion · TypeScript · AI agents",
+        "po_polsku": False,
     },
     {
         "id": "redact",
         "nazwa": "Redact",
         "ikona": "ikony/redact.png",
-        "opis": ["Zamienia dane osobowe w pismach", "prawnych na oznaczenia typu [PESEL],", "żeby pismo można było wkleić do AI.", "Działa offline, na macOS i Windows."],
+        "opis": ["Replaces personal data in Polish legal", "documents with labels such as [PESEL],", "so it can be pasted into an AI tool.", "Works offline, on macOS and Windows."],
         "tagi": "Python · spaCy · offline",
+        "po_polsku": True,
     },
     {
         "id": "drokmo",
         "nazwa": "Drokmo",
         "ikona": "ikony/drokmo.png",
-        "opis": ["Asystent AI na pulpicie Maca jako", "wokselowa makaczka (nocą zmiennik Muu).", "Rozmowa, kalendarz, poczta, sprawdzanie", "pism i poranna gazeta."],
+        "opis": ["An AI assistant on the Mac desktop,", "drawn as a voxel macaque (Muu takes", "the night shift). Chat, calendar, mail,", "document checks and a morning paper."],
         "tagi": "Swift · Python · Claude",
+        "po_polsku": True,
     },
 ]
 
@@ -154,15 +161,19 @@ def naglowek():
     t = [rama(h)]
     t.append(tekst(W / 2, 96, "Robert Chojnicki", 48, None, klasa="f", waga=600, anchor="middle", odstep=-0.01))
     t.append(f'<line x1="{W / 2 - 40:.0f}" y1="120" x2="{W / 2 + 40:.0f}" y2="120" stroke="{M.akcent}" stroke-width="2"/>')
-    t.append(tekst(W / 2, 156, "Student IV roku prawa. Buduję narzędzia z pomocą AI.", 17, M.tekst, waga=500, anchor="middle"))
+    t.append(tekst(W / 2, 156, "4th-year law student. I build tools with AI.", 17, M.tekst, waga=500, anchor="middle"))
     t.append(tekst(W / 2, 190, STRONA.replace("https://", ""), 13, M.akcent, waga=500, anchor="middle"))
-    return svg(h, "\n".join(t), opis="Robert Chojnicki. Student IV roku prawa. Buduję narzędzia z pomocą AI.", szeryf=True)
+    return svg(h, "\n".join(t), opis="Robert Chojnicki. 4th-year law student. I build tools with AI.", szeryf=True)
+
+
+# szerokość nazw sekcji (Newsreader 600, 21 px), zmierzona w przeglądarce 10.12.2026
+SZEROKOSC_SEKCJI = {"Projects": 76, "Activity": 77, "Work rhythm": 129, "Toolkit": 68}
 
 
 def sekcja(nazwa):
     """Nagłówek sekcji: sama nazwa (bez paragrafu i numeru) i cienka linia do prawej krawędzi."""
     h = 64
-    szer_nazwy = 22 + len(nazwa) * 11
+    szer_nazwy = SZEROKOSC_SEKCJI.get(nazwa, len(nazwa) * 10.5) + 32  # linia 32 px za nazwą
     t = [
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{M.tlo}"/>',
         tekst(30, 41, nazwa, 21, None, klasa="f", waga=600),
@@ -176,8 +187,12 @@ def karta(p):
     linie = "".join(tekst(24, 132 + i * 19, l, 12.4, M.tekst, waga=500) for i, l in enumerate(p["opis"]))
     if p["ikona"]:
         glowa = f'<image x="24" y="28" width="56" height="56" href="{osadz_obraz(p["ikona"])}"/>' + tekst(96, 64, p["nazwa"], 22, None, klasa="f", waga=600)
+        x_nazwy = 96
     else:  # bez wymyślonej ikony: sama nazwa
         glowa = tekst(24, 64, p["nazwa"], 26, None, klasa="f", waga=600)
+        x_nazwy = 24
+    if p["po_polsku"]:  # krótka etykieta pod nazwą, w akcencie, jak podpis
+        glowa += tekst(x_nazwy, 83, ETYKIETA_PL, 10.5, M.akcent, waga=500, odstep=0.02)
     tresc = f"""
 <rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="8" fill="url(#noc)" stroke="{M.linia}"/>
 <rect x="24" y="100" width="28" height="2" fill="{M.akcent}"/>
@@ -185,7 +200,7 @@ def karta(p):
 {linie}
 {tekst(24, h - 22, p['tagi'].replace(' · ', ', '), 11, M.szary)}
 """
-    return svg(h, tresc, opis=f"Projekt {p['nazwa']}: " + " ".join(p["opis"]), w=w, szeryf=True)
+    return svg(h, tresc, opis=f"Project {p['nazwa']}: " + " ".join(p["opis"]) + (f" {ETYKIETA_PL}." if p["po_polsku"] else ""), w=w, szeryf=True)
 
 
 # ---------- dane ----------
@@ -253,13 +268,17 @@ def okno_ulicy(wszystkie):
     return wszystkie[max(0, min(pierwszy - 2, len(wszystkie) - 12)):]
 
 
-MIESIACE = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
-MIESIACE_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
-DNI = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"]
+MIESIACE = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+MIESIACE_D = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+DNI = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 
 
 def liczba(n):
-    return f"{n:,}".replace(",", " ")
+    return f"{n:,}"
+
+
+def data_ang(d):
+    return f"{MIESIACE_D[d.month - 1]} {d.day}"
 
 
 # ---------- aktywność ----------
@@ -333,10 +352,10 @@ def aktywnosc(kal):
     naj = st["naj"]
     data_naj = dt.date.fromisoformat(naj["date"])
     wiersze = [
-        (liczba(kal["totalContributions"]), "kontrybucji w ostatnim roku"),
-        (str(st["aktywne"]), "dni z aktywnością"),
-        (str(naj["contributionCount"]), f"rekord dnia, {data_naj.day} {MIESIACE_D[data_naj.month - 1]}"),
-        (str(st["najseria"]), "dni najdłuższej serii"),
+        (liczba(kal["totalContributions"]), "contributions in the last year"),
+        (str(st["aktywne"]), "active days"),
+        (str(naj["contributionCount"]), f"best day, {data_ang(data_naj)}"),
+        (str(st["najseria"]), "days in the longest streak"),
     ]
     t.append(f'<line x1="34" y1="372" x2="{W - 34}" y2="372" stroke="{M.linia}"/>')
     szer = (W - 68) / len(wiersze)
@@ -345,10 +364,10 @@ def aktywnosc(kal):
         t.append(tekst(x, 414, wartosc, 30, None, klasa="f", waga=600))
         t.append(tekst(x, 438, podpis, 12, M.szary))
 
-    t.append(tekst(34, 40, f"Każdy słupek to jeden dzień z ostatnich {n_tyg} tygodni, wysokość odpowiada liczbie kontrybucji.", 12, M.szary))
+    t.append(tekst(34, 40, f"Each bar is one day from the last {n_tyg} weeks; its height shows the number of contributions.", 12, M.szary))
     return svg(h, "\n".join(t), szeryf=True, css=ROSNIE,
-               opis=f"Aktywność: {kal['totalContributions']} kontrybucji w ostatnim roku, {st['aktywne']} dni z aktywnością, "
-                    f"rekord dnia {naj['contributionCount']}, najdłuższa seria {st['najseria']} dni.")
+               opis=f"Activity: {liczba(kal['totalContributions'])} contributions in the last year, {st['aktywne']} active days, "
+                    f"best day {naj['contributionCount']}, longest streak {st['najseria']} days.")
 
 
 # ---------- rytm pracy (bez dodatkowego tokenu) ----------
@@ -364,8 +383,8 @@ def rytm(kal):
         suma[d["weekday"]] += d["contributionCount"]
     kolejnosc = [1, 2, 3, 4, 5, 6, 0]
     mx = max(1, max(suma))
-    t.append(tekst(34, 42, "Dni tygodnia", 14.5, M.tekst, waga=500))
-    t.append(tekst(34, 60, "kontrybucje z ostatniego roku według dnia", 11, M.szary))
+    t.append(tekst(34, 42, "Days of the week", 14.5, M.tekst, waga=500))
+    t.append(tekst(34, 60, "contributions in the last year, by weekday", 11, M.szary))
     for i, wd in enumerate(kolejnosc):
         y = 84 + i * 20
         dl = 250 * suma[wd] / mx
@@ -379,24 +398,24 @@ def rytm(kal):
     sumy = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in tygodnie]
     mt = max(1, max(sumy))
     x_od, x_do, dol, gora = 430, W - 40, 210, 84
-    t.append(tekst(x_od, 42, "Tydzień po tygodniu", 14.5, M.tekst, waga=500))
-    t.append(tekst(x_od, 60, f"suma kontrybucji w każdym z {len(tygodnie)} ostatnich tygodni", 11, M.szary))
+    t.append(tekst(x_od, 42, "Week by week", 14.5, M.tekst, waga=500))
+    t.append(tekst(x_od, 60, f"total contributions in each of the last {len(tygodnie)} weeks", 11, M.szary))
     krok = (x_do - x_od) / len(sumy)
     for i, s in enumerate(sumy):
         wys = (dol - gora) * s / mt
         t.append(f'<rect x="{x_od + i * krok + 2:.1f}" y="{dol - max(1.5, wys):.1f}" width="{krok - 4:.1f}" height="{max(1.5, wys):.1f}" rx="1.5" fill="{M.tekst if i == len(sumy) - 1 else M.akcent}" opacity="{0.45 + 0.55 * s / mt:.2f}"/>')
     t.append(f'<line x1="{x_od}" y1="{dol + .5}" x2="{x_do}" y2="{dol + .5}" stroke="{M.linia}"/>')
     d_pierwszy = dt.date.fromisoformat(tygodnie[0]["contributionDays"][0]["date"])
-    t.append(tekst(x_od, dol + 18, f"{d_pierwszy.day} {MIESIACE[d_pierwszy.month - 1]}", 10, M.szary))
-    t.append(tekst(x_do, dol + 18, "ten tydzień", 10, M.tekst, anchor="end"))
-    return svg(h, "\n".join(t), opis="Rytm pracy: rozkład kontrybucji na dni tygodnia i ostatnie tygodnie.")
+    t.append(tekst(x_od, dol + 18, f"{MIESIACE[d_pierwszy.month - 1]} {d_pierwszy.day}", 10, M.szary))
+    t.append(tekst(x_do, dol + 18, "this week", 10, M.tekst, anchor="end"))
+    return svg(h, "\n".join(t), opis="Work rhythm: contributions by day of the week and over recent weeks.")
 
 
 WARSZTAT = [
-    ("Języki", ["Python", "TypeScript", "Swift", "JavaScript"]),
-    ("Obraz i ruch", ["Remotion", "Three.js", "Blender"]),
-    ("AI", ["Claude Code", "agenci AI z evalami", "spaCy"]),
-    ("Sposób pracy", ["zgłoszenie, gałąź, Pull Request", "najpierw test, potem kod", "dwie recenzje każdej zmiany"]),
+    ("Languages", ["Python", "TypeScript", "Swift", "JavaScript"]),
+    ("Visuals and motion", ["Remotion", "Three.js", "Blender"]),
+    ("AI", ["Claude Code", "AI agents with evals", "spaCy"]),
+    ("How I work", ["issue, branch, pull request", "test first, then code", "two reviews of every change"]),
 ]
 
 
@@ -411,7 +430,7 @@ def warsztat():
         t.append(tekst(x, 50, grupa, 15, M.akcent, klasa="f", waga=600))
         for j, poz in enumerate(pozycje):
             t.append(tekst(x, 84 + j * 24, poz, 13, M.tekst, waga=500))
-    return svg(h, "\n".join(t), szeryf=True, opis="Warsztat. " + " ".join(f"{g}: {', '.join(p)}." for g, p in WARSZTAT))
+    return svg(h, "\n".join(t), szeryf=True, opis="Toolkit. " + " ".join(f"{g}: {', '.join(p)}." for g, p in WARSZTAT))
 
 
 def stopka():
@@ -419,20 +438,20 @@ def stopka():
     t = [
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{M.tlo}"/>',
         f'<line x1="30" y1="20" x2="{W - 30}" y2="20" stroke="{M.linia}"/>',
-        tekst(30, 46, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 10.5, M.szary),
+        tekst(30, 46, f"as of {data_ang(dt.date.today())}, {dt.date.today().year}", 10.5, M.szary),
     ]
-    return svg(h, "\n".join(t), opis="Stopka")
+    return svg(h, "\n".join(t), opis="Footer")
 
 
 def panele_motywu(kal):
     pliki = {
         "naglowek.svg": naglowek(),
-        "sekcja-projekty.svg": sekcja("Projekty"),
-        "sekcja-aktywnosc.svg": sekcja("Aktywność"),
-        "sekcja-rytm.svg": sekcja("Rytm pracy"),
+        "sekcja-projekty.svg": sekcja("Projects"),
+        "sekcja-aktywnosc.svg": sekcja("Activity"),
+        "sekcja-rytm.svg": sekcja("Work rhythm"),
         "aktywnosc.svg": aktywnosc(kal),
         "rytm.svg": rytm(kal),
-        "sekcja-warsztat.svg": sekcja("Warsztat"),
+        "sekcja-warsztat.svg": sekcja("Toolkit"),
         "warsztat.svg": warsztat(),
         "stopka.svg": stopka(),
     }

@@ -177,7 +177,7 @@ class Generator(unittest.TestCase):
                 else:
                     self.assertNotIn("Polish-language", karta)
         po_polsku = {p["id"] for p in profil.PROJEKTY if p["po_polsku"]}
-        self.assertIn("redact", po_polsku)
+        self.assertEqual(po_polsku, {"redact", "drokmo"})
         self.assertNotIn("akitara", po_polsku)
 
     def test_tlo_motywu(self):

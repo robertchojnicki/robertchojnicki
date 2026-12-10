@@ -90,7 +90,7 @@ PROJEKTY = [
         "ikona": "ikony/drokmo.png",
         "opis": ["An AI assistant on the Mac desktop,", "drawn as a voxel macaque (Muu takes", "the night shift). Chat, calendar, mail,", "document checks and a morning paper."],
         "tagi": "Swift · Python · Claude",
-        "po_polsku": False,  # etykieta języka: czeka na potwierdzenie koordynatora
+        "po_polsku": True,
     },
 ]
 

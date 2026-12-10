@@ -6,5 +6,7 @@
 <img src="./assets/miasto.svg" width="100%" alt="Rok kontrybucji jako izometryczna zabudowa, jeden budynek na dzień pracy.">
 <img src="./assets/sekcja-rytm.svg" width="100%" alt="§ 3 Rytm pracy">
 <img src="./assets/rytm.svg" width="100%" alt="Rozkład kontrybucji na dni tygodnia i ostatnie tygodnie.">
+<img src="./assets/sekcja-warsztat.svg" width="100%" alt="§ 4 Warsztat">
+<img src="./assets/warsztat.svg" width="100%" alt="Warsztat: Python, TypeScript, Swift, JavaScript; Remotion, Three.js, Blender; Claude Code, agenci AI, spaCy; praca przez zgłoszenia, testy i recenzje.">
 <img src="./assets/stopka.svg" width="100%" alt="Stopka">
 </p>

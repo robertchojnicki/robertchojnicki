@@ -395,6 +395,28 @@ def rytm(kal):
     return svg(h, "\n".join(t), opis="Rytm pracy: rozkład kontrybucji na dni tygodnia i ostatnie tygodnie.")
 
 
+WARSZTAT = [
+    ("Języki", ["Python", "TypeScript", "Swift", "JavaScript"]),
+    ("Obraz i ruch", ["Remotion", "Three.js", "Blender"]),
+    ("AI", ["Claude Code", "agenci AI z evalami", "spaCy"]),
+    ("Sposób pracy", ["zgłoszenie, gałąź, Pull Request", "najpierw test, potem kod", "dwie recenzje każdej zmiany"]),
+]
+
+
+def warsztat():
+    h = 196
+    t = [rama(h)]
+    szer = (W - 68) / len(WARSZTAT)
+    for i, (grupa, pozycje) in enumerate(WARSZTAT):
+        x = 34 + i * szer
+        if i:
+            t.append(f'<line x1="{x - 16:.0f}" y1="34" x2="{x - 16:.0f}" y2="{h - 34}" stroke="{LINIA}"/>')
+        t.append(tekst(x, 50, grupa, 15, MOSIADZ, klasa="f", waga=600))
+        for j, poz in enumerate(pozycje):
+            t.append(tekst(x, 84 + j * 24, poz, 13, TEKST, waga=500))
+    return svg(h, "\n".join(t), szeryf=True, opis="Warsztat. " + " ".join(f"{g}: {', '.join(p)}." for g, p in WARSZTAT))
+
+
 def stopka():
     h = 84
     t = [
@@ -416,6 +438,8 @@ def main():
         "sekcja-rytm.svg": sekcja(3, "Rytm pracy", ""),
         "miasto.svg": miasto(kal),
         "rytm.svg": rytm(kal),
+        "sekcja-warsztat.svg": sekcja(4, "Warsztat", ""),
+        "warsztat.svg": warsztat(),
         "stopka.svg": stopka(),
     }
     for p in PROJEKTY:

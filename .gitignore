@@ -2,3 +2,4 @@
 podglad*.html
 podglad*.jpg
 __pycache__/
+.claude/

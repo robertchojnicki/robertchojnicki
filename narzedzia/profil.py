@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generator paneli README profilu: Mong Kok nocą, w stonowanym, formalnym wydaniu.
+"""Generator paneli README profilu: nocne miasto w stonowanym, formalnym wydaniu.
 
 Rysuje pliki SVG do folderu assets/, każdy panel w dwóch motywach: *-jasny.svg („Porcelana”)
 i *-ciemny.svg („Atrament”). README wstawia oba z dopiskami #gh-light-mode-only / #gh-dark-mode-only.

@@ -38,6 +38,8 @@ PANELE = ["naglowek", "sekcja-projekty", "sekcja-aktywnosc", "sekcja-rytm", "sek
 # panele wycofane (izometryczne miasto, 10.12.2026): nie mogą zostać w assets/ ani w README
 WYCOFANE = ["miasto", "sekcja-miasto"]
 KOLOR = re.compile(r"#[0-9a-fA-F]{6}(?![0-9a-zA-Z])|#[0-9a-fA-F]{3}(?![0-9a-zA-Z])")
+POLSKIE_LITERY = re.compile(r"[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]")
+POLSKIE_SLOWA = ["Projekt", "Aktywno", "Rytm pracy", "Warsztat", "kontrybuc", "tydzie", "Stopka", "stan na"]
 ZAKAZANE = re.compile(r"<script|<foreignObject|\son[a-z]+=")
 
 
@@ -113,7 +115,7 @@ class Generator(unittest.TestCase):
             self.assertNotIn("<rect", panel.split("</defs>")[1].replace('<rect x="0.5" y="0.5"', ""))  # bez okien
             self.assertNotIn("stroke-dasharray", panel)
             self.assertNotIn("mgla", panel)
-            self.assertIn("Każdy słupek to jeden dzień", panel)
+            self.assertIn("Each bar is one day", panel)
             miesiace = {profil.MIESIACE[int(d["date"][5:7]) - 1] for d in dni if d["date"][8:] <= "07"
                         and d["weekday"] == 0}
             for mies in miesiace:
@@ -137,18 +139,46 @@ class Generator(unittest.TestCase):
             stopka = self.pliki[f"stopka-{m}.svg"]
             for slowo in ("CSDI", "OpenStreetMap", "Kadr"):
                 self.assertNotIn(slowo, stopka)
-            self.assertIn("stan na", stopka)
+            self.assertIn("as of", stopka)
 
     def test_aktywnosc_liczby(self):
         kal = profil.kalendarz_demo()
         st = profil.statystyki([d for w in kal["weeks"] for d in w["contributionDays"]])
         for m in ("jasny", "ciemny"):
             panel = self.pliki[f"aktywnosc-{m}.svg"]
-            for podpis in ("kontrybucji w ostatnim roku", "dni z aktywnością", "rekord dnia", "dni najdłuższej serii"):
+            for podpis in ("contributions in the last year", "active days", "best day", "days in the longest streak"):
                 self.assertIn(podpis, panel)
             for wartosc in (profil.liczba(kal["totalContributions"]), str(st["aktywne"]),
                             str(st["naj"]["contributionCount"]), str(st["najseria"])):
                 self.assertIn(f">{wartosc}</text>", panel)
+
+    def test_teksty_po_angielsku(self):
+        # README po angielsku (decyzja właściciela 10.12.2026): w grafikach bez polskich liter i słów
+        for nazwa, tresc in self.pliki.items():
+            with self.subTest(nazwa):
+                widoczne = re.sub(r"<style>.*?</style>", "", tresc, flags=re.S)
+                widoczne = re.sub(r'href="data:[^"]*"', "", widoczne)
+                self.assertIsNone(POLSKIE_LITERY.search(widoczne), POLSKIE_LITERY.search(widoczne))
+                for slowo in POLSKIE_SLOWA:
+                    self.assertNotIn(slowo, widoczne)
+                self.assertNotIn("\u2014", widoczne)  # bez długiego myślnika
+        for nazwa, oczekiwana in (("projekty", "Projects"), ("aktywnosc", "Activity"), ("rytm", "Work rhythm"),
+                                  ("warsztat", "Toolkit")):
+            self.assertIn(f">{oczekiwana}</text>", self.pliki[f"sekcja-{nazwa}-jasny.svg"])
+        self.assertIn("4th-year law student. I build tools with AI.", self.pliki["naglowek-ciemny.svg"])
+
+    def test_etykieta_jezyka(self):
+        # aplikacje po polsku mają krótką etykietę; włącza ją pole "po_polsku" w PROJEKTY
+        for p in profil.PROJEKTY:
+            for m in ("jasny", "ciemny"):
+                karta = self.pliki[f"projekt-{p['id']}-{m}.svg"]
+                if p["po_polsku"]:
+                    self.assertIn(">Polish-language app</text>", karta)
+                else:
+                    self.assertNotIn("Polish-language", karta)
+        po_polsku = {p["id"] for p in profil.PROJEKTY if p["po_polsku"]}
+        self.assertIn("redact", po_polsku)
+        self.assertNotIn("akitara", po_polsku)
 
     def test_tlo_motywu(self):
         self.assertIn('stop-color="#fafbfd"', self.pliki["naglowek-jasny.svg"])
@@ -168,6 +198,8 @@ class Repozytorium(unittest.TestCase):
                     dozwolone = PALETA[m] | (KOLORY_SLUPKOW if p == "aktywnosc" else set())
                     self.assertLessEqual(kolory(tresc), dozwolone)
                     self.assertIsNone(ZAKAZANE.search(tresc))
+                    widoczne = re.sub(r"<style>.*?</style>", "", tresc, flags=re.S)
+                    self.assertIsNone(POLSKIE_LITERY.search(widoczne))  # panele po angielsku
 
     def test_brak_starych_plikow(self):
         for p in PANELE + WYCOFANE:
@@ -204,11 +236,19 @@ class Repozytorium(unittest.TestCase):
             self.assertEqual(link, obraz)
 
 
+    def test_readme_po_angielsku(self):
+        readme = (KORZEN / "README.md").read_text(encoding="utf-8")
+        self.assertIsNone(POLSKIE_LITERY.search(readme), POLSKIE_LITERY.search(readme))
+        for alt in re.findall(r'alt="([^"]*)"', readme):
+            for slowo in POLSKIE_SLOWA:
+                self.assertNotIn(slowo, alt)
+
     def test_readme_podpis_zdjecia_awatara(self):
         # Awatar to rysunek na podstawie zdjęcia na licencji CC BY 4.0: autorka, licencja i źródło muszą być w README.
         readme = (KORZEN / "README.md").read_text(encoding="utf-8")
         for fragment in ("Tessa Bury", "CC BY 4.0", "creativecommons.org/licenses/by/4.0",
-                         "commons.wikimedia.org/wiki/File:Tian_Tan_Buddha_Front_View.jpg", "rysunek na podstawie"):
+                         "commons.wikimedia.org/wiki/File:Tian_Tan_Buddha_Front_View.jpg",
+                         "Profile picture: drawing based on the photo"):
             self.assertIn(fragment, readme)
 
 

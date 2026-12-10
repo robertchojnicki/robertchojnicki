@@ -7,6 +7,6 @@
 </defs>
 <rect x="0" y="0" width="900" height="70" fill="#0e1220"/>
 <line x1="30" y1="20" x2="870" y2="20" stroke="#263048"/>
-<text x="30" y="48" class="m" font-size="11.5" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >22°19′ N, 114°10′ E · Mong Kok</text>
-<text x="870" y="48" class="m" font-size="11.5" font-weight="400" fill="#8a93a8" text-anchor="end" letter-spacing="0em" >panele odświeżane automatycznie · 2026-12-10</text>
+<text x="30" y="48" class="m" font-size="11.5" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >22°19′ N, 114°10′ E</text>
+<text x="870" y="48" class="s" font-size="11.5" font-weight="400" fill="#8a93a8" text-anchor="end" letter-spacing="0em" >stan na 10 grudnia 2026</text>
 </svg>

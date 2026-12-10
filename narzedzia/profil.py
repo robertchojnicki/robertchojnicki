@@ -45,11 +45,11 @@ OKNO2 = "#f4e2b8"
 
 PROJEKTY = [
     {
-        "id": "fabryka",
-        "nazwa": "Fabryka filmów",
+        "id": "akitara",
+        "nazwa": "Akitara",
         "kolor": MOSIADZ,
-        "ikona": "ikony/fabryka.svg",
-        "opis": ["Krótkie animowane filmy edukacyjne.", "Scenariusz i animację przygotowuje AI,", "każdy film przed publikacją akceptuje człowiek."],
+        "ikona": None,
+        "opis": ["Krótkie animowane filmy o prawie.", "Scenariusz i animację przygotowuje AI,", "każdy film przed publikacją ogląda człowiek."],
         "tagi": "Remotion · TypeScript · AI",
     },
     {
@@ -154,7 +154,7 @@ def sylwetka(x_od, x_do, podstawa, ziarno=5):
 
 
 def naglowek():
-    h = 270
+    h = 250
     t = [rama(h)]
     t.append(f'<clipPath id="kadr"><rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="8"/></clipPath>')
     t.append('<g clip-path="url(#kadr)">')
@@ -165,20 +165,19 @@ def naglowek():
     t.append(f'<rect x="0" y="0" width="720" height="{h}" fill="url(#zanik)"/>')
     t.append("</g>")
 
-    # tabliczka ulicy jak w Hongkongu
+    # mała tabliczka ulicy przybita do narożnika budynku, jak na rogu Changsha St
     t.append(
-        f'<g transform="translate(48 44)"><rect width="232" height="26" rx="2" fill="#efebe1"/>'
-        f'<rect x="3" y="3" width="226" height="20" rx="1" fill="none" stroke="#24262b" stroke-width=".8"/>'
-        + tekst(116, 17.5, "CHANGSHA ST × PORTLAND ST", 11, "#24262b", waga=700, anchor="middle", odstep=0.08)
+        f'<g transform="translate(782 178)"><rect width="84" height="17" rx="1.5" fill="#d9d4c8" opacity=".9"/>'
+        + tekst(42, 12, "CHANGSHA ST", 8.5, "#24262b", waga=700, anchor="middle", odstep=0.06)
         + "</g>"
     )
-    t.append(tekst(294, 61, "Mong Kok, Hongkong", 12, SZARY, klasa="m"))
+    t.append(tekst(W - 28, h - 18, "Mong Kok, Hongkong", 10.5, SZARY, anchor="end", odstep=0.02))
 
-    t.append(tekst(46, 142, "Robert Chojnicki", 50, TEKST, klasa="f", waga=500, odstep=-0.01))
-    t.append(f'<line x1="48" y1="166" x2="128" y2="166" stroke="{MOSIADZ}" stroke-width="2"/>')
-    t.append(tekst(48, 198, "Prawnik. Projektuję i buduję narzędzia z pomocą AI.", 17, TEKST, waga=500))
-    t.append(tekst(48, 232, f"{STRONA.replace('https://', '')}  →  interaktywne skrzyżowanie w 3D", 12, SZARY, klasa="m"))
-    return svg(h, "\n".join(t), opis="Robert Chojnicki. Prawnik. Projektuję i buduję narzędzia z pomocą AI. Mong Kok nocą.", szeryf=True)
+    t.append(tekst(46, 118, "Robert Chojnicki", 50, TEKST, klasa="f", waga=500, odstep=-0.01))
+    t.append(f'<line x1="48" y1="142" x2="128" y2="142" stroke="{MOSIADZ}" stroke-width="2"/>')
+    t.append(tekst(48, 176, "Student IV roku prawa. Buduję narzędzia z pomocą AI.", 17, TEKST, waga=500))
+    t.append(tekst(48, 212, STRONA.replace("https://", ""), 13, MOSIADZ, waga=500))
+    return svg(h, "\n".join(t), opis="Robert Chojnicki. Student IV roku prawa. Buduję narzędzia z pomocą AI.", szeryf=True)
 
 
 def sekcja(numer, nazwa, podpis):
@@ -188,8 +187,7 @@ def sekcja(numer, nazwa, podpis):
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{TLO}"/>',
         tekst(30, 41, f"§ {numer}", 18, MOSIADZ, klasa="f", waga=600),
         tekst(70, 41, nazwa, 21, TEKST, klasa="f", waga=500),
-        f'<line x1="{70 + szer_nazwy:.0f}" y1="35" x2="{W - 230}" y2="35" stroke="{LINIA}" stroke-width="1"/>',
-        tekst(W - 30, 39, podpis, 11.5, SZARY, klasa="m", anchor="end"),
+        f'<line x1="{70 + szer_nazwy:.0f}" y1="35" x2="{W - 30}" y2="35" stroke="{LINIA}" stroke-width="1"/>',
     ]
     return svg(h, "\n".join(t), opis=f"Sekcja {numer}: {nazwa}", szeryf=True)
 
@@ -197,16 +195,17 @@ def sekcja(numer, nazwa, podpis):
 def karta(p):
     w, h = 300, 228
     k = p["kolor"]
-    linie = "".join(tekst(24, 148 + i * 18, l, 12.2, TEKST, waga=500) for i, l in enumerate(p["opis"]))
+    linie = "".join(tekst(24, 132 + i * 19, l, 12.4, TEKST, waga=500) for i, l in enumerate(p["opis"]))
+    if p["ikona"]:
+        glowa = f'<image x="24" y="28" width="56" height="56" href="{osadz_obraz(p["ikona"])}"/>' + tekst(96, 64, p["nazwa"], 22, TEKST, klasa="f", waga=500)
+    else:  # bez wymyślonej ikony: sama nazwa
+        glowa = tekst(24, 64, p["nazwa"], 26, TEKST, klasa="f", waga=500)
     tresc = f"""
 <rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="8" fill="url(#noc)" stroke="{LINIA}"/>
-<rect x="2" y="2" width="{w - 4}" height="3" rx="1.5" fill="{k}"/>
-<image x="24" y="30" width="62" height="62" href="{osadz_obraz(p['ikona'])}"/>
-{tekst(102, 60, p['nazwa'], 21, TEKST, klasa="f", waga=500)}
-{tekst(103, 82, p['tagi'], 10.5, k, klasa="m")}
-<line x1="24" y1="116" x2="{w - 24}" y2="116" stroke="{LINIA}"/>
+<rect x="24" y="100" width="28" height="2" fill="{k}"/>
+{glowa}
 {linie}
-{tekst(w - 24, h - 20, "repozytorium prywatne", 10, SZARY, klasa="m", anchor="end")}
+{tekst(24, h - 22, p['tagi'].replace(' · ', ', '), 11, SZARY)}
 """
     return svg(h, tresc, opis=f"Projekt {p['nazwa']}: " + " ".join(p["opis"]), w=w, szeryf=True)
 
@@ -277,6 +276,7 @@ def okno_ulicy(wszystkie):
 
 
 MIESIACE = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"]
+MIESIACE_D = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"]
 DNI = ["nd", "pn", "wt", "śr", "cz", "pt", "sb"]
 
 
@@ -287,7 +287,7 @@ def liczba(n):
 # ---------- miasto ----------
 
 def miasto(kal):
-    h = 460
+    h = 470
     wszystkie = kal["weeks"]
     dni = [d for w in wszystkie for d in w["contributionDays"]]
     st = statystyki(dni)
@@ -297,8 +297,8 @@ def miasto(kal):
     n_tyg = len(tygodnie)
     a = min(24.0, 560 / (n_tyg + 9))  # pół szerokości kafla
     b = a * 0.5
-    x0 = 330 - ((n_tyg + 1.5) - 9) * a / 2
-    y0 = 300 - (n_tyg + 7) * b / 2
+    x0 = 450 - ((n_tyg + 1.5) - 9) * a / 2
+    y0 = 222 - (n_tyg + 7) * b / 2
 
     def iso(tx, ty):
         return x0 + (tx - ty) * a, y0 + (tx + ty) * b
@@ -377,18 +377,17 @@ def miasto(kal):
     data_naj = dt.date.fromisoformat(naj["date"])
     wiersze = [
         (liczba(kal["totalContributions"]), "kontrybucji w ostatnim roku"),
-        (str(st["aktywne"]), "dni pracy"),
-        (str(naj["contributionCount"]), f"najwyższy budynek · {data_naj.day} {MIESIACE[data_naj.month - 1]}"),
-        (f'{st["najseria"]} dni', "najdłuższa seria"),
+        (str(st["aktywne"]), "dni z aktywnością"),
+        (str(naj["contributionCount"]), f"rekord dnia, {data_naj.day} {MIESIACE_D[data_naj.month - 1]}"),
+        (str(st["najseria"]), "dni najdłuższej serii"),
     ]
+    t.append(f'<line x1="34" y1="372" x2="{W - 34}" y2="372" stroke="{LINIA}"/>')
     for i, (wartosc, podpis) in enumerate(wiersze):
-        y = 78 + i * 64
-        t.append(tekst(W - 40, y, wartosc, 30, TEKST, klasa="f", waga=500, anchor="end"))
-        t.append(tekst(W - 40, y + 20, podpis, 11, SZARY, klasa="m", anchor="end"))
-        t.append(f'<line x1="{W - 40}" y1="{y + 32}" x2="{W - 70}" y2="{y + 32}" stroke="{MOSIADZ}" stroke-opacity=".6"/>')
+        x = 34 + i * (W - 68) / 4
+        t.append(tekst(x, 414, wartosc, 28, TEKST, klasa="f", waga=500))
+        t.append(tekst(x, 436, podpis, 12, SZARY))
 
-    t.append(tekst(34, 44, "Jeden budynek na każdy dzień pracy. Im więcej pracy, tym wyższy.", 14.5, TEKST, waga=600))
-    t.append(tekst(34, 64, f"ulica: ostatnie {n_tyg} tygodni · liczby: cały rok · szyldy: sześć najbardziej pracowitych dni", 11, SZARY, klasa="m"))
+    t.append(tekst(34, 40, f"Każdy budynek to jeden dzień z ostatnich {n_tyg} tygodni, wysokość odpowiada liczbie kontrybucji.", 12, SZARY))
     return svg(h, "\n".join(t), szeryf=True,
                opis=f"Miasto z kontrybucji: {kal['totalContributions']} kontrybucji w ostatnim roku, {st['aktywne']} dni pracy, najdłuższa seria {st['najseria']} dni.")
 
@@ -407,14 +406,14 @@ def rytm(kal):
     kolejnosc = [1, 2, 3, 4, 5, 6, 0]
     mx = max(1, max(suma))
     t.append(tekst(34, 42, "Dni tygodnia", 14.5, TEKST, waga=600))
-    t.append(tekst(34, 60, "suma kontrybucji z ostatniego roku", 11, SZARY, klasa="m"))
+    t.append(tekst(34, 60, "kontrybucje z ostatniego roku według dnia", 11, SZARY))
     for i, wd in enumerate(kolejnosc):
         y = 84 + i * 20
         dl = 250 * suma[wd] / mx
-        t.append(tekst(34, y + 9, DNI[wd], 11, SZARY, klasa="m"))
+        t.append(tekst(34, y + 9, DNI[wd], 11, SZARY))
         t.append(f'<rect x="62" y="{y}" width="250" height="11" rx="2" fill="#151b2c"/>')
         t.append(f'<rect x="62" y="{y}" width="{max(1.5, dl):.1f}" height="11" rx="2" fill="{MOSIADZ}" opacity="{0.45 + 0.55 * suma[wd] / mx:.2f}"/>')
-        t.append(tekst(322, y + 9, liczba(suma[wd]), 11, TEKST, klasa="m"))
+        t.append(tekst(322, y + 9, liczba(suma[wd]), 11, TEKST))
 
     # prawa część: tygodnie na ulicy
     tygodnie = okno_ulicy(kal["weeks"])
@@ -422,15 +421,15 @@ def rytm(kal):
     mt = max(1, max(sumy))
     x_od, x_do, dol, gora = 430, W - 40, 210, 84
     t.append(tekst(x_od, 42, "Tydzień po tygodniu", 14.5, TEKST, waga=600))
-    t.append(tekst(x_od, 60, f"ostatnie {len(tygodnie)} tygodni", 11, SZARY, klasa="m"))
+    t.append(tekst(x_od, 60, f"suma kontrybucji w każdym z {len(tygodnie)} ostatnich tygodni", 11, SZARY))
     krok = (x_do - x_od) / len(sumy)
     for i, s in enumerate(sumy):
         wys = (dol - gora) * s / mt
         t.append(f'<rect x="{x_od + i * krok + 2:.1f}" y="{dol - max(1.5, wys):.1f}" width="{krok - 4:.1f}" height="{max(1.5, wys):.1f}" rx="1.5" fill="{SZALWIA if i == len(sumy) - 1 else MOSIADZ}" opacity="{0.45 + 0.55 * s / mt:.2f}"/>')
     t.append(f'<line x1="{x_od}" y1="{dol + .5}" x2="{x_do}" y2="{dol + .5}" stroke="{LINIA}"/>')
     d_pierwszy = dt.date.fromisoformat(tygodnie[0]["contributionDays"][0]["date"])
-    t.append(tekst(x_od, dol + 18, f"{d_pierwszy.day} {MIESIACE[d_pierwszy.month - 1]}", 10, SZARY, klasa="m"))
-    t.append(tekst(x_do, dol + 18, "ten tydzień", 10, SZALWIA, klasa="m", anchor="end"))
+    t.append(tekst(x_od, dol + 18, f"{d_pierwszy.day} {MIESIACE[d_pierwszy.month - 1]}", 10, SZARY))
+    t.append(tekst(x_do, dol + 18, "ten tydzień", 10, SZALWIA, anchor="end"))
     return svg(h, "\n".join(t), opis="Rytm pracy: rozkład kontrybucji na dni tygodnia i ostatnie tygodnie.")
 
 
@@ -439,8 +438,8 @@ def stopka():
     t = [
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{TLO}"/>',
         f'<line x1="30" y1="20" x2="{W - 30}" y2="20" stroke="{LINIA}"/>',
-        tekst(30, 48, "22°19′ N, 114°10′ E · Mong Kok", 11.5, SZARY, klasa="m"),
-        tekst(W - 30, 48, f"panele odświeżane automatycznie · {dt.date.today().isoformat()}", 11.5, SZARY, klasa="m", anchor="end"),
+        tekst(30, 48, "22°19′ N, 114°10′ E", 11.5, SZARY, klasa="m"),
+        tekst(W - 30, 48, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 11.5, SZARY, anchor="end"),
     ]
     return svg(h, "\n".join(t), opis="Stopka")
 
@@ -450,9 +449,9 @@ def main():
     kal = pobierz_kalendarz() or kalendarz_demo()
     pliki = {
         "naglowek.svg": naglowek(),
-        "sekcja-projekty.svg": sekcja(1, "Projekty", "repozytoria prywatne, opisy publiczne"),
-        "sekcja-miasto.svg": sekcja(2, "Rok pracy", "kontrybucje jako zabudowa"),
-        "sekcja-rytm.svg": sekcja(3, "Rytm pracy", "z kalendarza kontrybucji"),
+        "sekcja-projekty.svg": sekcja(1, "Projekty", ""),
+        "sekcja-miasto.svg": sekcja(2, "Aktywność", ""),
+        "sekcja-rytm.svg": sekcja(3, "Rytm pracy", ""),
         "miasto.svg": miasto(kal),
         "rytm.svg": rytm(kal),
         "stopka.svg": stopka(),

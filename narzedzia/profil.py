@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Generator paneli README profilu: Mong Kok nocą, w stonowanym, formalnym wydaniu.
 
-Rysuje pliki SVG do folderu assets/:
-  naglowek.svg            nazwisko, tabliczka ulicy, sylwetka dzielnicy nocą
-  sekcja-*.svg            nagłówki sekcji (§ 1, § 2, ...)
-  projekt-*.svg           karty projektów
-  miasto.svg              izometryczne miasto: jeden budynek na każdy dzień (kontrybucje)
-  rytm.svg                rozkład pracy w tygodniu i ostatnie tygodnie
-  stopka.svg              zamknięcie
+Rysuje pliki SVG do folderu assets/, każdy panel w dwóch motywach: *-jasny.svg („Porcelana”)
+i *-ciemny.svg („Atrament”). README wstawia oba z dopiskami #gh-light-mode-only / #gh-dark-mode-only.
+  naglowek-*.svg          nazwisko, dwa zdania, adres strony (po prawej wróci później pętla makiety 3D)
+  sekcja-*-*.svg          nagłówki sekcji (sama nazwa, bez paragrafu)
+  projekt-*-*.svg         karty projektów
+  aktywnosc-*.svg         cztery liczby z kalendarza kontrybucji (rok, dni, rekord, seria)
+  rytm-*.svg              rozkład pracy w tygodniu i ostatnie tygodnie
+  warsztat-*.svg          narzędzia i sposób pracy
+  stopka-*.svg            zamknięcie
 
 Dane: kalendarz kontrybucji z GitHub GraphQL. To dane publicznego profilu, więc wystarczy
 domyślny token GitHub Actions (zmienna GITHUB_TOKEN). Podgląd lokalny: --kalendarz plik.json
@@ -31,23 +33,40 @@ ASSETS = KORZEN / "assets"
 FONTY = KORZEN / "narzedzia" / "fonty"
 W = 900  # szerokość paneli
 
-# Paleta: granat nocy, ciepła biel papieru, mosiądz jako jedyny mocny akcent
-TLO = "#0e1220"
-TLO2 = "#121829"
-LINIA = "#263048"
-TEKST = "#e8e3d8"
-SZARY = "#8a93a8"
-MOSIADZ = "#c8a869"
-SZALWIA = "#8fb0a4"
-LUPEK = "#93a9cc"
-OKNO = "#e9c47e"
-OKNO2 = "#f4e2b8"
+# Paleta (skill grafika-readme, § 1): dwa motywy, rdzeń to kobalt #3f6fd8 i nocny błękit #5b8def.
+# skala: dane od małych do dużych; linia: obrysy i kreski (pierwszy stopień skali).
+MOTYWY = {
+    "jasny": {  # „Porcelana”
+        "tlo": "#fafbfd", "tekst": "#1a2a52", "szary": "#7a86a3", "akcent": "#3f6fd8", "kafel": "#edf1f8",
+        "skala": ["#dfe7f7", "#9cb6ec", "#5b8def", "#3f6fd8"],
+    },
+    "ciemny": {  # „Atrament”
+        "tlo": "#0a1628", "tekst": "#f2f4f7", "szary": "#8e9bb3", "akcent": "#5b8def", "kafel": "#132340",
+        "skala": ["#1c2f55", "#3f6fd8", "#5b8def", "#c8d3e6"],
+    },
+}
+
+
+class Motyw(dict):
+    """Kolory bieżącego motywu, dostępne jako M.tlo, M.akcent itd."""
+    __getattr__ = dict.__getitem__
+
+
+M = Motyw()
+
+
+def ustaw_motyw(nazwa):
+    M.clear()
+    M.update(MOTYWY[nazwa])
+    M["linia"] = M["skala"][0]
+
+
+ustaw_motyw("ciemny")
 
 PROJEKTY = [
     {
         "id": "akitara",
         "nazwa": "Akitara",
-        "kolor": MOSIADZ,
         "ikona": None,
         "opis": ["Studio krótkich animowanych filmów,", "prowadzone we dwóch. Kanał o prawie", "zagranicznym po angielsku. Agenci AI", "piszą i animują, człowiek zatwierdza."],
         "tagi": "Remotion · TypeScript · agenci AI",
@@ -55,7 +74,6 @@ PROJEKTY = [
     {
         "id": "redact",
         "nazwa": "Redact",
-        "kolor": SZALWIA,
         "ikona": "ikony/redact.png",
         "opis": ["Zamienia dane osobowe w pismach", "prawnych na oznaczenia typu [PESEL],", "żeby pismo można było wkleić do AI.", "Działa offline, na macOS i Windows."],
         "tagi": "Python · spaCy · offline",
@@ -63,7 +81,6 @@ PROJEKTY = [
     {
         "id": "drokmo",
         "nazwa": "Drokmo",
-        "kolor": LUPEK,
         "ikona": "ikony/drokmo.png",
         "opis": ["Asystent AI na pulpicie Maca jako", "wokselowa makaczka (nocą zmiennik Muu).", "Rozmowa, kalendarz, poczta, sprawdzanie", "pism i poranna gazeta."],
         "tagi": "Swift · Python · Claude",
@@ -74,8 +91,9 @@ PROJEKTY = [
 # ---------- wspólne ----------
 
 ZAKRESY = {
-    "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215",
-    "latin-ext": "U+0100-024F,U+0259,U+1E00-1EFF,U+20A0-20AB,U+20AD-20CF,U+2C60-2C7F,U+A720-A7FF",
+    # zakresy z css2 Google Fonts (10.12.2026), takie same dla Newsreader i Public Sans
+    "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    "latin-ext": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF",
 }
 
 
@@ -93,19 +111,19 @@ def font_face(rodziny):
 
 
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
-SANS = "'MR',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
-SERIF = "'FR',Georgia,'Times New Roman',serif"
+SANS = "'PS',-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
+SERIF = "'NR',Georgia,'Times New Roman',serif"
 
 
-def svg(h, tresc, opis="", w=W, szeryf=False):
-    rodziny = [("Manrope", "MR")] + ([("Fraunces", "FR")] if szeryf else [])
-    style = font_face(rodziny) + f".s{{font-family:{SANS}}} .m{{font-family:{MONO}}} .f{{font-family:{SERIF}}}"
+def svg(h, tresc, opis="", w=W, szeryf=False, css=""):
+    # Public Sans (tekst, 400/500) i Newsreader (szeryf, 600); pliki woff2 i licencje OFL w narzedzia/fonty/
+    rodziny = [("PublicSans", "PS")] + ([("Newsreader", "NR")] if szeryf else [])
+    style = font_face(rodziny) + f".s{{font-family:{SANS}}} .m{{font-family:{MONO}}} .f{{font-family:{SERIF}}}" + css
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(opis)}">
 <style>{style}</style>
 <defs>
   <filter id="blask" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  <filter id="mgla" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
-  <linearGradient id="noc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{TLO}"/><stop offset="1" stop-color="{TLO2}"/></linearGradient>
+  <linearGradient id="noc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{M.tlo}"/><stop offset="1" stop-color="{M.kafel}" stop-opacity=".6"/></linearGradient>
 </defs>
 {tresc}
 </svg>
@@ -113,7 +131,7 @@ def svg(h, tresc, opis="", w=W, szeryf=False):
 
 
 def rama(h, w=W):
-    return f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="8" fill="url(#noc)" stroke="{LINIA}"/>'
+    return f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="8" fill="url(#noc)" stroke="{M.linia}"/>'
 
 
 def osadz_obraz(sciezka):
@@ -122,70 +140,50 @@ def osadz_obraz(sciezka):
     return f"data:{typ};base64,{base64.b64encode(p.read_bytes()).decode()}"
 
 
-def tekst(x, y, s, rozmiar, kolor=TEKST, klasa="s", waga=400, anchor="start", odstep=0, extra=""):
-    return (f'<text x="{x}" y="{y}" class="{klasa}" font-size="{rozmiar}" font-weight="{waga}" fill="{kolor}" '
+def tekst(x, y, s, rozmiar, kolor=None, klasa="s", waga=400, anchor="start", odstep=0, extra=""):
+    return (f'<text x="{x}" y="{y}" class="{klasa}" font-size="{rozmiar}" font-weight="{waga}" fill="{kolor or M.tekst}" '
             f'text-anchor="{anchor}" letter-spacing="{odstep}em" {extra}>{escape(s)}</text>')
 
 
 # ---------- nagłówek ----------
 
-def kadr_sceny(x, y, w, h):
-    """Kadr ze skrzyżowania 3D (strona robertchojnicki.github.io) w dwóch tonach: granat i ciepła biel.
-    Ten sam zabieg czeka na animowany baner z Blendera."""
-    obraz = osadz_obraz("kadry/skrzyzowanie.jpg").replace("image/png", "image/jpeg")
-    return f"""
-<filter id="duoton" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.055 0.30 0.91"/>
-    <feFuncG type="table" tableValues="0.071 0.27 0.85"/>
-    <feFuncB type="table" tableValues="0.125 0.26 0.72"/>
-  </feComponentTransfer>
-</filter>
-<clipPath id="okno"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4"/></clipPath>
-<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="{obraz}" filter="url(#duoton)" clip-path="url(#okno)"/>
-<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" stroke="{MOSIADZ}" stroke-opacity=".55"/>
-"""
-
-
 def naglowek():
-    h = 250
+    """Sam tekst, wyśrodkowany. Po prawej wróci później pętla makiety 3D (po skończeniu strony 3D);
+    wtedy tekst wraca do lewej krawędzi, jak w wersji z kadrem (commit 9baf549)."""
+    h = 228
     t = [rama(h)]
-    t.append(kadr_sceny(520, 28, 352, 194))
-    t.append(tekst(46, 104, "Robert Chojnicki", 48, TEKST, klasa="f", waga=500, odstep=-0.01))
-    t.append(f'<line x1="48" y1="128" x2="128" y2="128" stroke="{MOSIADZ}" stroke-width="2"/>')
-    t.append(tekst(48, 162, "Student IV roku prawa.", 17, TEKST, waga=500))
-    t.append(tekst(48, 186, "Buduję narzędzia z pomocą AI.", 17, TEKST, waga=500))
-    t.append(tekst(48, 218, STRONA.replace("https://", ""), 13, MOSIADZ, waga=500))
+    t.append(tekst(W / 2, 96, "Robert Chojnicki", 48, None, klasa="f", waga=600, anchor="middle", odstep=-0.01))
+    t.append(f'<line x1="{W / 2 - 40:.0f}" y1="120" x2="{W / 2 + 40:.0f}" y2="120" stroke="{M.akcent}" stroke-width="2"/>')
+    t.append(tekst(W / 2, 156, "Student IV roku prawa. Buduję narzędzia z pomocą AI.", 17, M.tekst, waga=500, anchor="middle"))
+    t.append(tekst(W / 2, 190, STRONA.replace("https://", ""), 13, M.akcent, waga=500, anchor="middle"))
     return svg(h, "\n".join(t), opis="Robert Chojnicki. Student IV roku prawa. Buduję narzędzia z pomocą AI.", szeryf=True)
 
 
-def sekcja(numer, nazwa, podpis):
+def sekcja(nazwa):
+    """Nagłówek sekcji: sama nazwa (bez paragrafu i numeru) i cienka linia do prawej krawędzi."""
     h = 64
-    szer_nazwy = 26 + len(nazwa) * 11.5
+    szer_nazwy = 22 + len(nazwa) * 11
     t = [
-        f'<rect x="0" y="0" width="{W}" height="{h}" fill="{TLO}"/>',
-        tekst(30, 41, f"§ {numer}", 18, MOSIADZ, klasa="f", waga=600),
-        tekst(70, 41, nazwa, 21, TEKST, klasa="f", waga=500),
-        f'<line x1="{70 + szer_nazwy:.0f}" y1="35" x2="{W - 30}" y2="35" stroke="{LINIA}" stroke-width="1"/>',
+        f'<rect x="0" y="0" width="{W}" height="{h}" fill="{M.tlo}"/>',
+        tekst(30, 41, nazwa, 21, None, klasa="f", waga=600),
+        f'<line x1="{30 + szer_nazwy:.0f}" y1="35" x2="{W - 30}" y2="35" stroke="{M.linia}" stroke-width="1"/>',
     ]
-    return svg(h, "\n".join(t), opis=f"Sekcja {numer}: {nazwa}", szeryf=True)
+    return svg(h, "\n".join(t), opis=nazwa, szeryf=True)
 
 
 def karta(p):
     w, h = 300, 250
-    k = p["kolor"]
-    linie = "".join(tekst(24, 132 + i * 19, l, 12.4, TEKST, waga=500) for i, l in enumerate(p["opis"]))
+    linie = "".join(tekst(24, 132 + i * 19, l, 12.4, M.tekst, waga=500) for i, l in enumerate(p["opis"]))
     if p["ikona"]:
-        glowa = f'<image x="24" y="28" width="56" height="56" href="{osadz_obraz(p["ikona"])}"/>' + tekst(96, 64, p["nazwa"], 22, TEKST, klasa="f", waga=500)
+        glowa = f'<image x="24" y="28" width="56" height="56" href="{osadz_obraz(p["ikona"])}"/>' + tekst(96, 64, p["nazwa"], 22, None, klasa="f", waga=600)
     else:  # bez wymyślonej ikony: sama nazwa
-        glowa = tekst(24, 64, p["nazwa"], 26, TEKST, klasa="f", waga=500)
+        glowa = tekst(24, 64, p["nazwa"], 26, None, klasa="f", waga=600)
     tresc = f"""
-<rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="8" fill="url(#noc)" stroke="{LINIA}"/>
-<rect x="24" y="100" width="28" height="2" fill="{k}"/>
+<rect x="2" y="2" width="{w - 4}" height="{h - 4}" rx="8" fill="url(#noc)" stroke="{M.linia}"/>
+<rect x="24" y="100" width="28" height="2" fill="{M.akcent}"/>
 {glowa}
 {linie}
-{tekst(24, h - 22, p['tagi'].replace(' · ', ', '), 11, SZARY)}
+{tekst(24, h - 22, p['tagi'].replace(' · ', ', '), 11, M.szary)}
 """
     return svg(h, tresc, opis=f"Projekt {p['nazwa']}: " + " ".join(p["opis"]), w=w, szeryf=True)
 
@@ -264,9 +262,27 @@ def liczba(n):
     return f"{n:,}".replace(",", " ")
 
 
-# ---------- miasto ----------
+# ---------- aktywność ----------
 
-def miasto(kal):
+# Słupki aktywności: własna skala z wzorca #9 („Miasto z commitów”, noc), od małych do dużych wartości;
+# to kolor wierzchu, ściany boczne ciemniejsze tylko jasnością. Ta sama w obu motywach.
+SLUPKI = ["#193c82", "#195ad2", "#1978dc", "#1996e6"]
+SCIANA_PRAWA, SCIANA_LEWA = 0.84, 0.70
+
+
+def przyciemnij(kolor, f):
+    return "#" + "".join(f"{round(int(kolor[i:i + 2], 16) * f):02x}" for i in (1, 3, 5))
+
+
+# Jednorazowe, spokojne wyrastanie słupków przy wczytaniu (skill grafika-readme, animacje § 1).
+ROSNIE = (".slupek{transform-box:fill-box;transform-origin:bottom;animation:rosnie 1.4s ease-out both}"
+          "@keyframes rosnie{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
+          "@media (prefers-reduced-motion:reduce){.slupek{animation:none}}")
+
+
+def aktywnosc(kal):
+    """Izometryczna siatka dni z ostatnich tygodni: na każdy dzień z kontrybucjami gładki słupek
+    (prostopadłościan w skali SLUPKI z wzorca #9, ściany różnią się tylko jasnością), pod spodem cztery liczby."""
     h = 470
     wszystkie = kal["weeks"]
     dni = [d for w in wszystkie for d in w["contributionDays"]]
@@ -284,56 +300,35 @@ def miasto(kal):
         return x0 + (tx - ty) * a, y0 + (tx + ty) * b
 
     pts = lambda ps: " ".join(f"{x:.1f},{y:.1f}" for x, y in ps)
-    r = random.Random(11)
     t = [rama(h)]
-    t.append(f'<ellipse cx="380" cy="300" rx="320" ry="110" fill="{OKNO}" opacity=".06" filter="url(#mgla)"/>')
+    t.append(f'<polygon points="{pts([iso(-1, -1), iso(n_tyg + .5, -1), iso(n_tyg + .5, 8), iso(-1, 8)])}" fill="{M.kafel}" stroke="{M.linia}"/>')
 
-    t.append(f'<polygon points="{pts([iso(-1, -1), iso(n_tyg + .5, -1), iso(n_tyg + .5, 8), iso(-1, 8)])}" fill="#111626" stroke="{LINIA}"/>')
-    q1, q2 = iso(-1, 7.15), iso(n_tyg + 0.5, 7.15)
-    t.append(f'<line x1="{q1[0]:.1f}" y1="{q1[1]:.1f}" x2="{q2[0]:.1f}" y2="{q2[1]:.1f}" stroke="{MOSIADZ}" stroke-opacity=".3" stroke-dasharray="6 8"/>')
-
-    budynki = sorted(
-        (tx + d["weekday"], tx, d["weekday"], d["contributionCount"], d["date"])
-        for tx, w in enumerate(tygodnie) for d in w["contributionDays"]
-    )
-
-    for _, tx, ty, n, data in budynki:
+    # od tyłu do przodu, żeby bliższe słupki zasłaniały dalsze
+    kolejnosc = sorted((tx + d["weekday"], tx, d["weekday"], d["contributionCount"])
+                       for tx, w in enumerate(tygodnie) for d in w["contributionDays"])
+    sz, bz = a * 0.86, b * 0.86
+    for _, tx, ty, n in kolejnosc:
         cx, cy = iso(tx + 0.5, ty + 0.5)
-        sz = a * 0.86
-        bz = b * 0.86
         if n == 0:
-            t.append(f'<polygon points="{pts([(cx, cy - bz), (cx + sz, cy), (cx, cy + bz), (cx - sz, cy)])}" fill="#171d30"/>')
+            t.append(f'<polygon points="{pts([(cx, cy - bz), (cx + sz, cy), (cx, cy + bz), (cx - sz, cy)])}" fill="{M.linia}"/>')
             continue
         wys = 4 + 170 * math.sqrt(n / maks)
+        kolor = SLUPKI[min(3, int(4 * math.sqrt(n / maks)))]
         top = [(cx, cy - bz - wys), (cx + sz, cy - wys), (cx, cy + bz - wys), (cx - sz, cy - wys)]
         lewa = [(cx - sz, cy - wys), (cx, cy + bz - wys), (cx, cy + bz), (cx - sz, cy)]
         prawa = [(cx, cy + bz - wys), (cx + sz, cy - wys), (cx + sz, cy), (cx, cy + bz)]
-        t.append(f'<polygon points="{pts(lewa)}" fill="#1a2135"/>')
-        t.append(f'<polygon points="{pts(prawa)}" fill="#232c45"/>')
-        t.append(f'<polygon points="{pts(top)}" fill="#2f3a58"/>')
-        # okna: ciepłe światło, część zgaszona
-        jasnosc = 0.35 + 0.65 * (n / maks) ** 0.5
-        kolumny = max(2, int(sz // 3.2))
-        nachylenie = bz / sz
-        for pz in range(int(wys // 6)):
-            for strona in ("l", "p"):
-                for kol in range(kolumny):
-                    if r.random() > 0.34 * jasnosc + 0.1:
-                        continue
-                    if strona == "l":
-                        ox = cx - sz + 1.6 + kol * (sz - 3.2) / max(1, kolumny - 1) * 0.9
-                        oy = cy - 4 - pz * 6 + nachylenie * (ox - (cx - sz))
-                    else:
-                        ox = cx + 1.6 + kol * (sz - 3.2) / max(1, kolumny - 1) * 0.9
-                        oy = cy + bz - 4 - pz * 6 - nachylenie * (ox - cx)
-                    t.append(f'<rect x="{ox:.1f}" y="{oy:.1f}" width="1.6" height="2.4" fill="{r.choice([OKNO, OKNO, OKNO2])}" opacity="{0.5 + 0.45 * r.random():.2f}"/>')
+        t.append(f'<g class="slupek" style="animation-delay:{tx * 0.05:.2f}s">'
+                 f'<polygon points="{pts(lewa)}" fill="{przyciemnij(kolor, SCIANA_LEWA)}"/>'
+                 f'<polygon points="{pts(prawa)}" fill="{przyciemnij(kolor, SCIANA_PRAWA)}"/>'
+                 f'<polygon points="{pts(top)}" fill="{kolor}"/></g>')
+
     ostatni = None
     for tx, w in enumerate(tygodnie):
         d0 = dt.date.fromisoformat(w["contributionDays"][0]["date"])
         if d0.month != ostatni and d0.day <= 7:
             ostatni = d0.month
             x, y = iso(tx, 8.4)
-            t.append(f'<text x="{x:.0f}" y="{y + 10:.0f}" class="m" font-size="9.5" fill="{SZARY}" transform="rotate(26.6 {x:.0f} {y + 10:.0f})">{MIESIACE[d0.month - 1]}</text>')
+            t.append(f'<text x="{x:.0f}" y="{y + 10:.0f}" class="s" font-size="10" fill="{M.szary}" transform="rotate(26.6 {x:.0f} {y + 10:.0f})">{MIESIACE[d0.month - 1]}</text>')
 
     naj = st["naj"]
     data_naj = dt.date.fromisoformat(naj["date"])
@@ -343,15 +338,17 @@ def miasto(kal):
         (str(naj["contributionCount"]), f"rekord dnia, {data_naj.day} {MIESIACE_D[data_naj.month - 1]}"),
         (str(st["najseria"]), "dni najdłuższej serii"),
     ]
-    t.append(f'<line x1="34" y1="372" x2="{W - 34}" y2="372" stroke="{LINIA}"/>')
+    t.append(f'<line x1="34" y1="372" x2="{W - 34}" y2="372" stroke="{M.linia}"/>')
+    szer = (W - 68) / len(wiersze)
     for i, (wartosc, podpis) in enumerate(wiersze):
-        x = 34 + i * (W - 68) / 4
-        t.append(tekst(x, 414, wartosc, 28, TEKST, klasa="f", waga=500))
-        t.append(tekst(x, 436, podpis, 12, SZARY))
+        x = 34 + i * szer
+        t.append(tekst(x, 414, wartosc, 30, None, klasa="f", waga=600))
+        t.append(tekst(x, 438, podpis, 12, M.szary))
 
-    t.append(tekst(34, 40, f"Każdy budynek to jeden dzień z ostatnich {n_tyg} tygodni, wysokość odpowiada liczbie kontrybucji.", 12, SZARY))
-    return svg(h, "\n".join(t), szeryf=True,
-               opis=f"Miasto z kontrybucji: {kal['totalContributions']} kontrybucji w ostatnim roku, {st['aktywne']} dni pracy, najdłuższa seria {st['najseria']} dni.")
+    t.append(tekst(34, 40, f"Każdy słupek to jeden dzień z ostatnich {n_tyg} tygodni, wysokość odpowiada liczbie kontrybucji.", 12, M.szary))
+    return svg(h, "\n".join(t), szeryf=True, css=ROSNIE,
+               opis=f"Aktywność: {kal['totalContributions']} kontrybucji w ostatnim roku, {st['aktywne']} dni z aktywnością, "
+                    f"rekord dnia {naj['contributionCount']}, najdłuższa seria {st['najseria']} dni.")
 
 
 # ---------- rytm pracy (bez dodatkowego tokenu) ----------
@@ -367,31 +364,31 @@ def rytm(kal):
         suma[d["weekday"]] += d["contributionCount"]
     kolejnosc = [1, 2, 3, 4, 5, 6, 0]
     mx = max(1, max(suma))
-    t.append(tekst(34, 42, "Dni tygodnia", 14.5, TEKST, waga=600))
-    t.append(tekst(34, 60, "kontrybucje z ostatniego roku według dnia", 11, SZARY))
+    t.append(tekst(34, 42, "Dni tygodnia", 14.5, M.tekst, waga=500))
+    t.append(tekst(34, 60, "kontrybucje z ostatniego roku według dnia", 11, M.szary))
     for i, wd in enumerate(kolejnosc):
         y = 84 + i * 20
         dl = 250 * suma[wd] / mx
-        t.append(tekst(34, y + 9, DNI[wd], 11, SZARY))
-        t.append(f'<rect x="62" y="{y}" width="250" height="11" rx="2" fill="#151b2c"/>')
-        t.append(f'<rect x="62" y="{y}" width="{max(1.5, dl):.1f}" height="11" rx="2" fill="{MOSIADZ}" opacity="{0.45 + 0.55 * suma[wd] / mx:.2f}"/>')
-        t.append(tekst(322, y + 9, liczba(suma[wd]), 11, TEKST))
+        t.append(tekst(34, y + 9, DNI[wd], 11, M.szary))
+        t.append(f'<rect x="62" y="{y}" width="250" height="11" rx="2" fill="{M.kafel}"/>')
+        t.append(f'<rect x="62" y="{y}" width="{max(1.5, dl):.1f}" height="11" rx="2" fill="{M.akcent}" opacity="{0.45 + 0.55 * suma[wd] / mx:.2f}"/>')
+        t.append(tekst(322, y + 9, liczba(suma[wd]), 11, M.tekst))
 
     # prawa część: tygodnie na ulicy
     tygodnie = okno_ulicy(kal["weeks"])
     sumy = [sum(d["contributionCount"] for d in w["contributionDays"]) for w in tygodnie]
     mt = max(1, max(sumy))
     x_od, x_do, dol, gora = 430, W - 40, 210, 84
-    t.append(tekst(x_od, 42, "Tydzień po tygodniu", 14.5, TEKST, waga=600))
-    t.append(tekst(x_od, 60, f"suma kontrybucji w każdym z {len(tygodnie)} ostatnich tygodni", 11, SZARY))
+    t.append(tekst(x_od, 42, "Tydzień po tygodniu", 14.5, M.tekst, waga=500))
+    t.append(tekst(x_od, 60, f"suma kontrybucji w każdym z {len(tygodnie)} ostatnich tygodni", 11, M.szary))
     krok = (x_do - x_od) / len(sumy)
     for i, s in enumerate(sumy):
         wys = (dol - gora) * s / mt
-        t.append(f'<rect x="{x_od + i * krok + 2:.1f}" y="{dol - max(1.5, wys):.1f}" width="{krok - 4:.1f}" height="{max(1.5, wys):.1f}" rx="1.5" fill="{SZALWIA if i == len(sumy) - 1 else MOSIADZ}" opacity="{0.45 + 0.55 * s / mt:.2f}"/>')
-    t.append(f'<line x1="{x_od}" y1="{dol + .5}" x2="{x_do}" y2="{dol + .5}" stroke="{LINIA}"/>')
+        t.append(f'<rect x="{x_od + i * krok + 2:.1f}" y="{dol - max(1.5, wys):.1f}" width="{krok - 4:.1f}" height="{max(1.5, wys):.1f}" rx="1.5" fill="{M.tekst if i == len(sumy) - 1 else M.akcent}" opacity="{0.45 + 0.55 * s / mt:.2f}"/>')
+    t.append(f'<line x1="{x_od}" y1="{dol + .5}" x2="{x_do}" y2="{dol + .5}" stroke="{M.linia}"/>')
     d_pierwszy = dt.date.fromisoformat(tygodnie[0]["contributionDays"][0]["date"])
-    t.append(tekst(x_od, dol + 18, f"{d_pierwszy.day} {MIESIACE[d_pierwszy.month - 1]}", 10, SZARY))
-    t.append(tekst(x_do, dol + 18, "ten tydzień", 10, SZALWIA, anchor="end"))
+    t.append(tekst(x_od, dol + 18, f"{d_pierwszy.day} {MIESIACE[d_pierwszy.month - 1]}", 10, M.szary))
+    t.append(tekst(x_do, dol + 18, "ten tydzień", 10, M.tekst, anchor="end"))
     return svg(h, "\n".join(t), opis="Rytm pracy: rozkład kontrybucji na dni tygodnia i ostatnie tygodnie.")
 
 
@@ -410,41 +407,55 @@ def warsztat():
     for i, (grupa, pozycje) in enumerate(WARSZTAT):
         x = 34 + i * szer
         if i:
-            t.append(f'<line x1="{x - 16:.0f}" y1="34" x2="{x - 16:.0f}" y2="{h - 34}" stroke="{LINIA}"/>')
-        t.append(tekst(x, 50, grupa, 15, MOSIADZ, klasa="f", waga=600))
+            t.append(f'<line x1="{x - 16:.0f}" y1="34" x2="{x - 16:.0f}" y2="{h - 34}" stroke="{M.linia}"/>')
+        t.append(tekst(x, 50, grupa, 15, M.akcent, klasa="f", waga=600))
         for j, poz in enumerate(pozycje):
-            t.append(tekst(x, 84 + j * 24, poz, 13, TEKST, waga=500))
+            t.append(tekst(x, 84 + j * 24, poz, 13, M.tekst, waga=500))
     return svg(h, "\n".join(t), szeryf=True, opis="Warsztat. " + " ".join(f"{g}: {', '.join(p)}." for g, p in WARSZTAT))
 
 
 def stopka():
-    h = 84
+    h = 64
     t = [
-        f'<rect x="0" y="0" width="{W}" height="{h}" fill="{TLO}"/>',
-        f'<line x1="30" y1="20" x2="{W - 30}" y2="20" stroke="{LINIA}"/>',
-        tekst(30, 46, "Kadr w nagłówku: bryły budynków © Rząd SAR Hongkong (Lands Department, portal CSDI), układ ulic © współtwórcy OpenStreetMap", 10.5, SZARY),
-        tekst(30, 66, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 10.5, SZARY),
+        f'<rect x="0" y="0" width="{W}" height="{h}" fill="{M.tlo}"/>',
+        f'<line x1="30" y1="20" x2="{W - 30}" y2="20" stroke="{M.linia}"/>',
+        tekst(30, 46, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 10.5, M.szary),
     ]
     return svg(h, "\n".join(t), opis="Stopka")
 
 
-def main():
-    ASSETS.mkdir(exist_ok=True)
-    kal = pobierz_kalendarz() or kalendarz_demo()
+def panele_motywu(kal):
     pliki = {
         "naglowek.svg": naglowek(),
-        "sekcja-projekty.svg": sekcja(1, "Projekty", ""),
-        "sekcja-miasto.svg": sekcja(2, "Aktywność", ""),
-        "sekcja-rytm.svg": sekcja(3, "Rytm pracy", ""),
-        "miasto.svg": miasto(kal),
+        "sekcja-projekty.svg": sekcja("Projekty"),
+        "sekcja-aktywnosc.svg": sekcja("Aktywność"),
+        "sekcja-rytm.svg": sekcja("Rytm pracy"),
+        "aktywnosc.svg": aktywnosc(kal),
         "rytm.svg": rytm(kal),
-        "sekcja-warsztat.svg": sekcja(4, "Warsztat", ""),
+        "sekcja-warsztat.svg": sekcja("Warsztat"),
         "warsztat.svg": warsztat(),
         "stopka.svg": stopka(),
     }
     for p in PROJEKTY:
         pliki[f"projekt-{p['id']}.svg"] = karta(p)
-    for nazwa, tresc in pliki.items():
+    return pliki
+
+
+def panele(kal):
+    """Wszystkie panele w obu motywach: {"naglowek-jasny.svg": "<svg ...", ...}."""
+    wynik = {}
+    for motyw in MOTYWY:
+        ustaw_motyw(motyw)
+        for nazwa, tresc in panele_motywu(kal).items():
+            wynik[nazwa.replace(".svg", f"-{motyw}.svg")] = tresc
+    ustaw_motyw("ciemny")
+    return wynik
+
+
+def main():
+    ASSETS.mkdir(exist_ok=True)
+    kal = pobierz_kalendarz() or kalendarz_demo()
+    for nazwa, tresc in panele(kal).items():
         (ASSETS / nazwa).write_text(tresc, encoding="utf-8")
         print(f"{nazwa}: {len(tresc) // 1024} KB")
 

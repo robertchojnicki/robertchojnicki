@@ -70,7 +70,7 @@ Chrome i Firefox: nie testowane.
 | 3 | `<picture>` + `prefers-color-scheme` | B: jasny obraz | za systemem: odradzane |
 | 4 | `@media (prefers-color-scheme)` w SVG | B: jasny obraz | za systemem: odradzane |
 | 4 | `currentColor` | B: prawie czarny | kolory wpisywać wprost |
-| 5 | osadzona czcionka woff2 (Fraunces) | A i B: działa, ł, ź, § poprawne | osadzanie działa |
+| 5 | osadzona czcionka woff2 (krój testowy, wtedy Fraunces) | A i B: działa, ł, ź, § poprawne | osadzanie woff2 działa (wynik ogólny, nie wybór kroju) |
 | 6 | animacja w podglądzie pliku SVG | A: działa | wbrew zdaniu w dokumentacji |
 | 7a | `![](x.svg#gh-dark-mode-only)` | B: tylko ciemny, rozmiar naturalny | za GitHubem, bez `width` |
 | 7b | `<img src="x.svg#gh-dark-mode-only" width>` | B: tylko ciemny, pełna szerokość | za GitHubem: zalecane |

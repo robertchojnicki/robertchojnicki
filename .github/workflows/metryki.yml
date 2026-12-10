@@ -1,4 +1,4 @@
-# Panele README profilu: narzedzia/profil.py (nagłówek, projekty, miasto, rytm pracy).
+# Panele README profilu: narzedzia/profil.py (nagłówek, projekty, miasto, rytm pracy), każdy w wersji jasnej i ciemnej.
 # Raz dziennie, po zmianie w main i ręcznie (Actions -> Run workflow).
 # Dane to publiczny kalendarz kontrybucji, więc wystarczy domyślny token Actions; żadnych sekretów.
 name: Panele profilu

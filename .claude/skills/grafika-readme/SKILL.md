@@ -31,22 +31,32 @@ Paleta: dwie wersje przełączane z motywem GitHuba, rdzeń to dwa błękity: ko
 
 Odrzucone kolory: mosiądz, żółty, ciepła biel, chabrowy `#7b8fe0`, szafir `#5a7bd8`. [ta sama decyzja]
 
-Stan wdrożenia: `profil.py` ma jeszcze starą paletę (granat `#0e1220`, ciepła biel `#e8e3d8`, mosiądz
-`#c8a869`, szałwia, łupek, okna `#e9c47e`) i tylko wersję ciemną. Przejście na nową paletę i dwa motywy
-to osobna zmiana; do tego czasu nie dokładaj nowych elementów w starych kolorach.
+Wdrożenie: `profil.py` ma oba motywy w słowniku `MOTYWY` (bieżący w `M`, przełącza `ustaw_motyw()`).
+Linie i obrysy biorą pierwszy stopień skali (tabela nie ma osobnej roli „linia”). Test palety:
+`python3 -I narzedzia/test_profil.py`. [styl: `profil.py`]
 
-Czcionki: Fraunces (szeryf: nazwisko, nazwy, §) i Manrope (tekst), licencja OFL, pliki w `narzedzia/fonty/`,
-osadzone w SVG przez `font_face()` jako base64 woff2 (latin i latin-ext). Krój mono tylko systemowy.
-[styl: `profil.py`, `font_face()`, `svg()`]
+Czcionki: Newsreader (szeryf, waga ok. 600: nazwisko, nazwy sekcji i projektów, liczby) i Public Sans
+(tekst, wagi 400 i 500), licencja OFL, z Google Fonts. Pliki woff2 (latin i latin-ext) i licencje
+`*-OFL.txt` w `narzedzia/fonty/`, osadzone w SVG przez `font_face()` jako base64. Krój mono tylko systemowy.
+[styl: decyzja właściciela 11.12.2026; `profil.py`, `font_face()`, `svg()`]
 
 Układ [styl: `profil.py`, `README.md`]:
 - Panele szerokości `W = 900`, karty projektów 300 (trzy obok siebie, `width="33%"`). Ramka `rama()`:
-  `rx="8"`, gradient `#noc`, obrys `LINIA` (nazwy ze starej palety; w nowej: tło i kafle danego motywu).
-- Sekcje z paragrafem: `§ 1 Projekty`, `§ 2 Aktywność`, `§ 3 Rytm pracy`, `§ 4 Warsztat`. Nowa sekcja:
-  kolejny numer i panel z `sekcja()`.
-- Nagłówek: nazwisko Fraunces 48, krótka kreska w akcencie, dwa zdania, adres strony w akcencie; po prawej
-  kadr ze sceny 3D w duotonie w cienkiej ramce. Duoton przechodzi z granatu i ciepłej bieli na błękity
-  palety (szczegóły przy wdrożeniu). [styl: `profil.py`; decyzja właściciela 11.12.2026]
+  `rx="8"`, gradient `#noc` (tło motywu w kafel), obrys `M.linia`.
+- Sekcje bez paragrafu i numeru, sama nazwa: `Projekty`, `Aktywność`, `Rytm pracy`, `Warsztat`. Nowa sekcja:
+  panel z `sekcja("Nazwa")`. [styl: decyzja właściciela 11.12.2026]
+- Nagłówek: tylko tekst, wyśrodkowany: nazwisko Newsreader 48, krótka kreska w akcencie, dwa zdania w jednym
+  wierszu, adres strony w akcencie. Po prawej wróci później pętla makiety 3D (po skończeniu strony 3D);
+  kadr ze sceny i przypis o jego źródłach w stopce usunięte. [styl: decyzja właściciela 11.12.2026]
+- Aktywność: izometryczna siatka dni z ostatnich tygodni i na każdy dzień z kontrybucjami gładki słupek
+  (prostopadłościan, trzy ściany różnią się tylko jasnością; bez okien, świateł i innych
+  detali „budynków”), podpisy miesięcy, krótki opis nad wykresem, pod spodem rząd czterech liczb
+  (kontrybucje, dni z aktywnością, rekord dnia, najdłuższa seria). Ruch: jednorazowe wyrastanie słupków
+  (`ROSNIE` w `profil.py`). Tydzień po tygodniu zostaje w Rytmie pracy (tam sumy tygodni, tu dni).
+  [styl: decyzja właściciela 11.12.2026]
+- Słupki aktywności: skala z wzorca #9 [styl: decyzja właściciela 11.12.2026]. Wierzch od małej do dużej
+  wartości `#193c82` `#195ad2` `#1978dc` `#1996e6`, ściany boczne 84% i 70% jasności wierzchu (`SLUPKI`,
+  `przyciemnij()` w `profil.py`); ta sama skala w motywie jasnym i ciemnym. To jedyny wyjątek od tabeli palety.
 - SVG ma `role="img"` i `aria-label`; `<img>` w README ma pełne `alt` po polsku.
 - Obrazy w README owinięte w `<a href="https://robertchojnicki.github.io">`. Gołe `<img>` GitHub sam owija
   w link do pliku SVG. [test: `gh api markdown`, 10.12.2026]
@@ -143,7 +153,7 @@ bardzo powolna pętla. Jeden ruchomy element na panel i pełna klatka spoczynkow
    `podglad*.html` jest w `.gitignore`. Obejrzyj w motywie jasnym i ciemnym, raz z „Redukuj ruch”
    (Ustawienia systemowe, Dostępność, Wzrok, wyświetlacz; najszybciej przez wyszukiwarkę ustawień).
    `gh api markdown` sprawdza znaczniki, ale obrazy ładuje lokalna przeglądarka; ostatecznie decyduje github.com.
-5. Po `--demo` przywróć panele z danymi (`git checkout -- assets/miasto.svg assets/rytm.svg`), jeśli nie
+5. Po `--demo` przywróć panele z danymi (`git checkout -- 'assets/aktywnosc-*.svg' 'assets/rytm-*.svg'`), jeśli nie
    zmieniałeś ich celowo. Demo nie trafia do commita.
 6. Kontrola: `ls -l assets/` (rozmiary) i brak zakazanych znaczników:
    ```bash

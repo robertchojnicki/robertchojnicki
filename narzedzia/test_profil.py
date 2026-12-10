@@ -204,5 +204,13 @@ class Repozytorium(unittest.TestCase):
             self.assertEqual(link, obraz)
 
 
+    def test_readme_podpis_zdjecia_awatara(self):
+        # Awatar to rysunek na podstawie zdjęcia na licencji CC BY 4.0: autorka, licencja i źródło muszą być w README.
+        readme = (KORZEN / "README.md").read_text(encoding="utf-8")
+        for fragment in ("Tessa Bury", "CC BY 4.0", "creativecommons.org/licenses/by/4.0",
+                         "commons.wikimedia.org/wiki/File:Tian_Tan_Buddha_Front_View.jpg", "rysunek na podstawie"):
+            self.assertIn(fragment, readme)
+
+
 if __name__ == "__main__":
     unittest.main()

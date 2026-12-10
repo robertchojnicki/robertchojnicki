@@ -33,7 +33,7 @@ ASSETS = KORZEN / "assets"
 FONTY = KORZEN / "narzedzia" / "fonty"
 W = 900  # szerokość paneli
 
-# Paleta (skill grafika-readme, § 1): dwa motywy, rdzeń to kobalt #3f6fd8 i nocny błękit #5b8def.
+# Paleta Porcelana/Atrament: dwa motywy, rdzeń to kobalt #3f6fd8 i nocny błękit #5b8def.
 # skala: dane od małych do dużych; linia: obrysy i kreski (pierwszy stopień skali).
 MOTYWY = {
     "jasny": {  # „Porcelana”
@@ -149,7 +149,7 @@ def tekst(x, y, s, rozmiar, kolor=None, klasa="s", waga=400, anchor="start", ods
 
 def naglowek():
     """Sam tekst, wyśrodkowany. Po prawej wróci później pętla makiety 3D (po skończeniu strony 3D);
-    wtedy tekst wraca do lewej krawędzi, jak w wersji z kadrem (commit 9baf549)."""
+    wtedy tekst wraca do lewej krawędzi."""
     h = 228
     t = [rama(h)]
     t.append(tekst(W / 2, 96, "Robert Chojnicki", 48, None, klasa="f", waga=600, anchor="middle", odstep=-0.01))
@@ -264,7 +264,7 @@ def liczba(n):
 
 # ---------- aktywność ----------
 
-# Słupki aktywności: własna skala z wzorca #9 („Miasto z commitów”, noc), od małych do dużych wartości;
+# Słupki aktywności: własna skala od granatu do błękitu, od małych do dużych wartości;
 # to kolor wierzchu, ściany boczne ciemniejsze tylko jasnością. Ta sama w obu motywach.
 SLUPKI = ["#193c82", "#195ad2", "#1978dc", "#1996e6"]
 SCIANA_PRAWA, SCIANA_LEWA = 0.84, 0.70
@@ -274,7 +274,7 @@ def przyciemnij(kolor, f):
     return "#" + "".join(f"{round(int(kolor[i:i + 2], 16) * f):02x}" for i in (1, 3, 5))
 
 
-# Jednorazowe, spokojne wyrastanie słupków przy wczytaniu (skill grafika-readme, animacje § 1).
+# Jednorazowe, spokojne wyrastanie słupków przy wczytaniu.
 ROSNIE = (".slupek{transform-box:fill-box;transform-origin:bottom;animation:rosnie 1.4s ease-out both}"
           "@keyframes rosnie{from{transform:scaleY(0)}to{transform:scaleY(1)}}"
           "@media (prefers-reduced-motion:reduce){.slupek{animation:none}}")
@@ -282,7 +282,7 @@ ROSNIE = (".slupek{transform-box:fill-box;transform-origin:bottom;animation:rosn
 
 def aktywnosc(kal):
     """Izometryczna siatka dni z ostatnich tygodni: na każdy dzień z kontrybucjami gładki słupek
-    (prostopadłościan w skali SLUPKI z wzorca #9, ściany różnią się tylko jasnością), pod spodem cztery liczby."""
+    (prostopadłościan w skali SLUPKI, ściany różnią się tylko jasnością), pod spodem cztery liczby."""
     h = 470
     wszystkie = kal["weeks"]
     dni = [d for w in wszystkie for d in w["contributionDays"]]

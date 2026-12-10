@@ -10,32 +10,32 @@
 <text x="34" y="60" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >kontrybucje z ostatniego roku według dnia</text>
 <text x="34" y="93" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >pn</text>
 <rect x="62" y="84" width="250" height="11" rx="2" fill="#151b2c"/>
-<rect x="62" y="84" width="126.5" height="11" rx="2" fill="#c8a869" opacity="0.73"/>
-<text x="322" y="93" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >249</text>
+<rect x="62" y="84" width="125.8" height="11" rx="2" fill="#c8a869" opacity="0.73"/>
+<text x="322" y="93" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >247</text>
 <text x="34" y="113" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >wt</text>
 <rect x="62" y="104" width="250" height="11" rx="2" fill="#151b2c"/>
 <rect x="62" y="104" width="7.1" height="11" rx="2" fill="#c8a869" opacity="0.47"/>
 <text x="322" y="113" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >14</text>
 <text x="34" y="133" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >śr</text>
 <rect x="62" y="124" width="250" height="11" rx="2" fill="#151b2c"/>
-<rect x="62" y="124" width="31.5" height="11" rx="2" fill="#c8a869" opacity="0.52"/>
-<text x="322" y="133" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >62</text>
+<rect x="62" y="124" width="33.1" height="11" rx="2" fill="#c8a869" opacity="0.52"/>
+<text x="322" y="133" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >65</text>
 <text x="34" y="153" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >cz</text>
 <rect x="62" y="144" width="250" height="11" rx="2" fill="#151b2c"/>
-<rect x="62" y="144" width="115.3" height="11" rx="2" fill="#c8a869" opacity="0.70"/>
-<text x="322" y="153" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >227</text>
+<rect x="62" y="144" width="118.1" height="11" rx="2" fill="#c8a869" opacity="0.71"/>
+<text x="322" y="153" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >232</text>
 <text x="34" y="173" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >pt</text>
 <rect x="62" y="164" width="250" height="11" rx="2" fill="#151b2c"/>
 <rect x="62" y="164" width="250.0" height="11" rx="2" fill="#c8a869" opacity="1.00"/>
-<text x="322" y="173" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >492</text>
+<text x="322" y="173" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >491</text>
 <text x="34" y="193" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >sb</text>
 <rect x="62" y="184" width="250" height="11" rx="2" fill="#151b2c"/>
-<rect x="62" y="184" width="115.3" height="11" rx="2" fill="#c8a869" opacity="0.70"/>
-<text x="322" y="193" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >227</text>
+<rect x="62" y="184" width="113.5" height="11" rx="2" fill="#c8a869" opacity="0.70"/>
+<text x="322" y="193" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >223</text>
 <text x="34" y="213" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >nd</text>
 <rect x="62" y="204" width="250" height="11" rx="2" fill="#151b2c"/>
-<rect x="62" y="204" width="149.9" height="11" rx="2" fill="#c8a869" opacity="0.78"/>
-<text x="322" y="213" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >295</text>
+<rect x="62" y="204" width="151.2" height="11" rx="2" fill="#c8a869" opacity="0.78"/>
+<text x="322" y="213" class="s" font-size="11" font-weight="400" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >297</text>
 <text x="430" y="42" class="s" font-size="14.5" font-weight="600" fill="#e8e3d8" text-anchor="start" letter-spacing="0em" >Tydzień po tygodniu</text>
 <text x="430" y="60" class="s" font-size="11" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >suma kontrybucji w każdym z 12 ostatnich tygodni</text>
 <rect x="432.0" y="208.5" width="31.8" height="1.5" rx="1.5" fill="#c8a869" opacity="0.45"/>
@@ -49,7 +49,7 @@
 <rect x="718.7" y="193.0" width="31.8" height="17.0" rx="1.5" fill="#c8a869" opacity="0.52"/>
 <rect x="754.5" y="152.5" width="31.8" height="57.5" rx="1.5" fill="#c8a869" opacity="0.70"/>
 <rect x="790.3" y="84.0" width="31.8" height="126.0" rx="1.5" fill="#c8a869" opacity="1.00"/>
-<rect x="826.2" y="146.7" width="31.8" height="63.3" rx="1.5" fill="#8fb0a4" opacity="0.73"/>
+<rect x="826.2" y="146.2" width="31.8" height="63.8" rx="1.5" fill="#8fb0a4" opacity="0.73"/>
 <line x1="430" y1="210.5" x2="860" y2="210.5" stroke="#263048"/>
 <text x="430" y="228" class="s" font-size="10" font-weight="400" fill="#8a93a8" text-anchor="start" letter-spacing="0em" >20 wrz</text>
 <text x="860" y="228" class="s" font-size="10" font-weight="400" fill="#8fb0a4" text-anchor="end" letter-spacing="0em" >ten tydzień</text>

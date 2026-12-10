@@ -6,5 +6,5 @@
 </defs>
 <rect x="0" y="0" width="900" height="64" fill="#fafbfd"/>
 <text x="30" y="41" class="f" font-size="21" font-weight="600" fill="#1a2a52" text-anchor="start" letter-spacing="0em" >Activity</text>
-<line x1="140" y1="35" x2="870" y2="35" stroke="#dfe7f7" stroke-width="1"/>
+<line x1="139" y1="35" x2="870" y2="35" stroke="#dfe7f7" stroke-width="1"/>
 </svg>

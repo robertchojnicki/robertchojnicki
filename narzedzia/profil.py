@@ -72,7 +72,7 @@ PROJEKTY = [
         "id": "akitara",
         "nazwa": "Akitara",
         "ikona": None,
-        "opis": ["A studio for short animated films,", "run by two people for several themed", "channels. AI agents write the scripts", "and animate, and a person approves", "every film before it is published."],
+        "opis": ["A studio for short animated films,", "run by two people for several themed", "channels. AI agents write the scripts", "and do the animation; a person approves", "every film before it is published."],
         "tagi": "Remotion · TypeScript · AI agents",
         "po_polsku": False,
     },
@@ -80,7 +80,7 @@ PROJEKTY = [
         "id": "redact",
         "nazwa": "Redact",
         "ikona": "ikony/redact.png",
-        "opis": ["Replaces personal data in Polish legal", "documents with labels such as [PESEL],", "so a document can be pasted into AI.", "Works offline, on macOS and Windows."],
+        "opis": ["Replaces personal data in Polish legal", "documents with labels such as [PESEL],", "so it can be pasted into an AI tool.", "Works offline, on macOS and Windows."],
         "tagi": "Python · spaCy · offline",
         "po_polsku": True,
     },
@@ -166,10 +166,14 @@ def naglowek():
     return svg(h, "\n".join(t), opis="Robert Chojnicki. 4th-year law student. I build tools with AI.", szeryf=True)
 
 
+# szerokość nazw sekcji (Newsreader 600, 21 px), zmierzona w przeglądarce 10.12.2026
+SZEROKOSC_SEKCJI = {"Projects": 76, "Activity": 77, "Work rhythm": 129, "Toolkit": 68}
+
+
 def sekcja(nazwa):
     """Nagłówek sekcji: sama nazwa (bez paragrafu i numeru) i cienka linia do prawej krawędzi."""
     h = 64
-    szer_nazwy = 22 + len(nazwa) * 11
+    szer_nazwy = SZEROKOSC_SEKCJI.get(nazwa, len(nazwa) * 10.5) + 32  # linia 32 px za nazwą
     t = [
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{M.tlo}"/>',
         tekst(30, 41, nazwa, 21, None, klasa="f", waga=600),

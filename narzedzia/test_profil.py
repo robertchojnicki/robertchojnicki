@@ -165,6 +165,7 @@ class Generator(unittest.TestCase):
         for nazwa, oczekiwana in (("projekty", "Projects"), ("aktywnosc", "Activity"), ("rytm", "Work rhythm"),
                                   ("warsztat", "Toolkit")):
             self.assertIn(f">{oczekiwana}</text>", self.pliki[f"sekcja-{nazwa}-jasny.svg"])
+            self.assertIn(oczekiwana, profil.SZEROKOSC_SEKCJI)  # równy odstęp nazwy od linii
         self.assertIn("4th-year law student. I build tools with AI.", self.pliki["naglowek-ciemny.svg"])
 
     def test_etykieta_jezyka(self):
@@ -234,7 +235,6 @@ class Repozytorium(unittest.TestCase):
         self.assertEqual(len(w_linkach), len(obrazy))
         for link, obraz in w_linkach:
             self.assertEqual(link, obraz)
-
 
     def test_readme_po_angielsku(self):
         readme = (KORZEN / "README.md").read_text(encoding="utf-8")

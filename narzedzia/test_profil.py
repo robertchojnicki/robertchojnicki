@@ -4,7 +4,7 @@
 Uruchomienie: python3 -I narzedzia/test_profil.py
 
 Sprawdza, że każdy panel ma wersję jasną i ciemną, jest poprawnym XML-em, używa tylko kolorów
-swojego motywu (paleta Porcelana/Atrament, SKILL.md § 1), nie ma starych kolorów ani zakazanych
+swojego motywu (paleta Porcelana/Atrament), nie ma starych kolorów ani zakazanych
 znaczników, a README wstawia każdą parę z dopiskami #gh-light-mode-only / #gh-dark-mode-only.
 """
 import re
@@ -21,8 +21,8 @@ PALETA = {
     "jasny": {"#fafbfd", "#1a2a52", "#7a86a3", "#3f6fd8", "#edf1f8", "#dfe7f7", "#9cb6ec", "#5b8def"},
     "ciemny": {"#0a1628", "#f2f4f7", "#8e9bb3", "#5b8def", "#132340", "#1c2f55", "#3f6fd8", "#c8d3e6"},
 }
-# słupki aktywności: własna skala z wzorca #9 (wierzch), ściany boczne 84% i 70% jasności wierzchu;
-# ta sama w obu motywach (decyzja właściciela 11.12.2026)
+# słupki aktywności: własna skala (wierzch), ściany boczne 84% i 70% jasności wierzchu;
+# ta sama w obu motywach
 SLUPKI = ["#193c82", "#195ad2", "#1978dc", "#1996e6"]
 
 
@@ -75,7 +75,7 @@ class Generator(unittest.TestCase):
                 self.assertNotRegex(tresc, r"'(FR|MR)'|Fraunces|Manrope")
                 if 'class="f"' in tresc:
                     self.assertIn("font-family:'NR'", tresc)
-                self.assertLess(len(tresc.encode()), 1024 * 1024)  # SKILL.md: plik poniżej ok. 1 MB
+                self.assertLess(len(tresc.encode()), 1024 * 1024)  # plik poniżej ok. 1 MB
 
     def test_pliki_czcionek(self):
         fonty = KORZEN / "narzedzia" / "fonty"

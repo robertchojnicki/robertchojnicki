@@ -1,30 +1,20 @@
-# Panele README profilu. Raz dziennie, po zmianie w main i ręcznie (Actions -> Run workflow).
-# 1) narzedzia/profil.py rysuje nagłówek, karty projektów i miasto z commitów (wystarczy token Actions).
-# 2) lowlighter/metrics (v3.34, przypięty do commita) rysuje języki i godziny pracy. Potrzebuje sekretu
-#    METRICS_TOKEN (token właściciela, wkleja go właściciel). Bez sekretu ten krok jest pomijany.
+# Panele README profilu: narzedzia/profil.py (nagłówek, projekty, miasto, rytm pracy).
+# Raz dziennie, po zmianie w main i ręcznie (Actions -> Run workflow).
+# Dane to publiczny kalendarz kontrybucji, więc wystarczy domyślny token Actions; żadnych sekretów.
 name: Panele profilu
 on:
   schedule: [{ cron: "0 3 * * *" }]
   workflow_dispatch:
-  push: { branches: [main], paths-ignore: ["assets/**", "metryki/**"] }
+  push: { branches: [main], paths-ignore: ["assets/**"] }
 permissions:
   contents: write
 concurrency: panele
-env:
-  METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
-  NEON_CSS: >-
-    svg { color:#b9b3cf; }
-    svg > foreignObject > div, #metrics-end { background:#0b0716; border-radius:10px; }
-    h2, h2.field { color:#ff4f8b; }
-    h2 svg, h2.field svg { fill:#ff4f8b; }
-    .field svg { fill:#7fe3ff; }
-    small, .footnote { color:#8f88a8; }
 jobs:
   panele:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Nagłówek, projekty, miasto
+      - name: Rysowanie paneli
         env: { GITHUB_TOKEN: "${{ github.token }}" }
         run: python3 -I narzedzia/profil.py
       - name: Zapis paneli
@@ -34,34 +24,3 @@ jobs:
           git add assets
           git diff --cached --quiet || git commit -m "Panele: odświeżenie $(date -u +%F)"
           git push
-
-      - name: Języki
-        if: env.METRICS_TOKEN != ''
-        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
-        with:
-          token: ${{ secrets.METRICS_TOKEN }}
-          filename: metryki/jezyki.svg
-          base: ""
-          config_timezone: Europe/Warsaw
-          plugin_languages: yes
-          plugin_languages_sections: most-used
-          plugin_languages_details: percentage
-          plugin_languages_limit: 6
-          plugin_languages_colors: "python:#ffd84a, javascript:#ff4f8b, typescript:#7fe3ff, html:#ffb547, css:#c38bff, shell:#3dff8a, swift:#ff7a45"
-          extras_css: ${{ env.NEON_CSS }}
-
-      - name: Godziny pracy
-        if: env.METRICS_TOKEN != ''
-        uses: lowlighter/metrics@65836723097537a54cd8eb90f61839426b4266b6
-        with:
-          token: ${{ secrets.METRICS_TOKEN }}
-          filename: metryki/nawyki.svg
-          base: ""
-          config_timezone: Europe/Warsaw
-          plugin_habits: yes
-          plugin_habits_facts: no
-          plugin_habits_charts: yes
-          plugin_habits_days: 30
-          extras_css: >-
-            ${{ env.NEON_CSS }}
-            .chart-bars .bar, .bar { background:#ff4f8b; fill:#ff4f8b; }

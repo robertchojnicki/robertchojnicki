@@ -5,7 +5,7 @@ Uruchomienie: python3 -I narzedzia/test_profil.py
 
 Sprawdza, że każdy panel ma wersję jasną i ciemną, jest poprawnym XML-em, używa tylko kolorów
 swojego motywu (paleta Porcelana/Atrament), nie ma starych kolorów ani zakazanych
-znaczników, a README wstawia każdą parę z dopiskami #gh-light-mode-only / #gh-dark-mode-only.
+znaczników, a README wstawia każdą parę z dopiskami #gh-light-mode-only / #gh-dark-mode-only, w obrazie i w linku wokół niego.
 """
 import re
 import sys
@@ -191,6 +191,17 @@ class Repozytorium(unittest.TestCase):
             self.assertIn("#gh-", img)
         self.assertNotIn("\u2014", readme)
         self.assertNotIn("§", readme)  # bez długiego myślnika
+
+
+    def test_readme_link_z_tym_samym_dopiskiem(self):
+        # GitHub chowa wersję innego motywu przez CSS [href$="#gh-dark-mode-only"], czyli po adresie LINKU
+        # wokół obrazu. Własny link bez dopisku (np. do strony) blokuje chowanie: widać obie wersję naraz.
+        readme = (KORZEN / "README.md").read_text(encoding="utf-8")
+        obrazy = re.findall(r"<img[^>]*>", readme)
+        w_linkach = re.findall(r'<a href="[^"]*#gh-(light|dark)-mode-only"><img src="[^"]*#gh-(light|dark)-mode-only"', readme)
+        self.assertEqual(len(w_linkach), len(obrazy))
+        for link, obraz in w_linkach:
+            self.assertEqual(link, obraz)
 
 
 if __name__ == "__main__":

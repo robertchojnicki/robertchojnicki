@@ -49,24 +49,24 @@ PROJEKTY = [
         "nazwa": "Akitara",
         "kolor": MOSIADZ,
         "ikona": None,
-        "opis": ["Krótkie animowane filmy o prawie.", "Scenariusz i animację przygotowuje AI,", "każdy film przed publikacją ogląda człowiek."],
-        "tagi": "Remotion · TypeScript · AI",
+        "opis": ["Studio krótkich animowanych filmów,", "prowadzone we dwóch. Kanał o prawie", "zagranicznym po angielsku. Agenci AI", "piszą i animują, człowiek zatwierdza."],
+        "tagi": "Remotion · TypeScript · agenci AI",
     },
     {
         "id": "redact",
         "nazwa": "Redact",
         "kolor": SZALWIA,
         "ikona": "ikony/redact.png",
-        "opis": ["Pseudonimizacja danych osobowych", "w polskich pismach prawniczych, zanim", "tekst trafi do AI. Działa lokalnie."],
-        "tagi": "Python · macOS · lokalnie",
+        "opis": ["Zamienia dane osobowe w pismach", "prawnych na oznaczenia typu [PESEL],", "żeby pismo można było wkleić do AI.", "Działa offline, na macOS i Windows."],
+        "tagi": "Python · spaCy · offline",
     },
     {
         "id": "drokmo",
         "nazwa": "Drokmo",
         "kolor": LUPEK,
         "ikona": "ikony/drokmo.png",
-        "opis": ["Asystent na pulpit macOS:", "wokselowa postać Muu, która pomaga", "w codziennej pracy przy komputerze."],
-        "tagi": "Swift · Python · macOS",
+        "opis": ["Asystent AI na pulpicie Maca jako", "wokselowa makaczka (nocą zmiennik Muu).", "Rozmowa, kalendarz, poczta, sprawdzanie", "pism i poranna gazeta."],
+        "tagi": "Swift · Python · Claude",
     },
 ]
 
@@ -129,54 +129,34 @@ def tekst(x, y, s, rozmiar, kolor=TEKST, klasa="s", waga=400, anchor="start", od
 
 # ---------- nagłówek ----------
 
-def sylwetka(x_od, x_do, podstawa, ziarno=5):
-    """Ciemna sylwetka gęstej zabudowy z kilkoma zapalonymi oknami i jednym pionowym szyldem."""
-    r = random.Random(ziarno)
-    t = []
-    x = x_od
-    while x < x_do:
-        szer = r.randint(26, 52)
-        wys = r.randint(80, 190)
-        kolor = r.choice(["#151b2c", "#181f33", "#1b2338"])
-        t.append(f'<rect x="{x}" y="{podstawa - wys}" width="{szer}" height="{wys}" fill="{kolor}"/>')
-        for oy in range(podstawa - wys + 10, podstawa - 8, 11):
-            for ox in range(x + 5, x + szer - 6, 8):
-                if r.random() < 0.16:
-                    t.append(f'<rect x="{ox}" y="{oy}" width="3.5" height="5" fill="{r.choice([OKNO, OKNO, OKNO2])}" opacity="{r.uniform(.45, .9):.2f}"/>')
-        x += szer + r.randint(0, 3)
-    # pionowy szyld w stylu Mong Kok, stonowany: mosiężna ramka, bez migotania
-    sx = x_od + 90
-    t.append(f'<line x1="{sx + 34}" y1="{podstawa - 170}" x2="{sx + 14}" y2="{podstawa - 170}" stroke="#2c3550" stroke-width="2"/>')
-    t.append(f'<rect x="{sx - 8}" y="{podstawa - 176}" width="24" height="118" rx="2" fill="#10151f" stroke="{MOSIADZ}" stroke-opacity=".8" filter="url(#blask)"/>')
-    for i, lit in enumerate("MONGKOK"):
-        t.append(tekst(sx + 4, podstawa - 158 + i * 15.5, lit, 11, MOSIADZ, klasa="f", waga=600, anchor="middle"))
-    return "".join(t)
+def kadr_sceny(x, y, w, h):
+    """Kadr ze skrzyżowania 3D (strona robertchojnicki.github.io) w dwóch tonach: granat i ciepła biel.
+    Ten sam zabieg czeka na animowany baner z Blendera."""
+    obraz = osadz_obraz("kadry/skrzyzowanie.jpg").replace("image/png", "image/jpeg")
+    return f"""
+<filter id="duoton" color-interpolation-filters="sRGB">
+  <feColorMatrix type="saturate" values="0"/>
+  <feComponentTransfer>
+    <feFuncR type="table" tableValues="0.055 0.30 0.91"/>
+    <feFuncG type="table" tableValues="0.071 0.27 0.85"/>
+    <feFuncB type="table" tableValues="0.125 0.26 0.72"/>
+  </feComponentTransfer>
+</filter>
+<clipPath id="okno"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4"/></clipPath>
+<image x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" href="{obraz}" filter="url(#duoton)" clip-path="url(#okno)"/>
+<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="none" stroke="{MOSIADZ}" stroke-opacity=".55"/>
+"""
 
 
 def naglowek():
     h = 250
     t = [rama(h)]
-    t.append(f'<clipPath id="kadr"><rect x="1" y="1" width="{W - 2}" height="{h - 2}" rx="8"/></clipPath>')
-    t.append('<g clip-path="url(#kadr)">')
-    t.append(f'<ellipse cx="740" cy="250" rx="220" ry="90" fill="{OKNO}" opacity=".07" filter="url(#mgla)"/>')
-    t.append(sylwetka(560, W, h))
-    # delikatne przejście sylwetki w tło, żeby tekst był czytelny
-    t.append(f'<linearGradient id="zanik" x1="0" x2="1"><stop offset="0" stop-color="{TLO}"/><stop offset=".55" stop-color="{TLO}" stop-opacity=".85"/><stop offset="1" stop-color="{TLO}" stop-opacity="0"/></linearGradient>')
-    t.append(f'<rect x="0" y="0" width="720" height="{h}" fill="url(#zanik)"/>')
-    t.append("</g>")
-
-    # mała tabliczka ulicy przybita do narożnika budynku, jak na rogu Changsha St
-    t.append(
-        f'<g transform="translate(782 178)"><rect width="84" height="17" rx="1.5" fill="#d9d4c8" opacity=".9"/>'
-        + tekst(42, 12, "CHANGSHA ST", 8.5, "#24262b", waga=700, anchor="middle", odstep=0.06)
-        + "</g>"
-    )
-    t.append(tekst(W - 28, h - 18, "Mong Kok, Hongkong", 10.5, SZARY, anchor="end", odstep=0.02))
-
-    t.append(tekst(46, 118, "Robert Chojnicki", 50, TEKST, klasa="f", waga=500, odstep=-0.01))
-    t.append(f'<line x1="48" y1="142" x2="128" y2="142" stroke="{MOSIADZ}" stroke-width="2"/>')
-    t.append(tekst(48, 176, "Student IV roku prawa. Buduję narzędzia z pomocą AI.", 17, TEKST, waga=500))
-    t.append(tekst(48, 212, STRONA.replace("https://", ""), 13, MOSIADZ, waga=500))
+    t.append(kadr_sceny(520, 28, 352, 194))
+    t.append(tekst(46, 104, "Robert Chojnicki", 48, TEKST, klasa="f", waga=500, odstep=-0.01))
+    t.append(f'<line x1="48" y1="128" x2="128" y2="128" stroke="{MOSIADZ}" stroke-width="2"/>')
+    t.append(tekst(48, 162, "Student IV roku prawa.", 17, TEKST, waga=500))
+    t.append(tekst(48, 186, "Buduję narzędzia z pomocą AI.", 17, TEKST, waga=500))
+    t.append(tekst(48, 218, STRONA.replace("https://", ""), 13, MOSIADZ, waga=500))
     return svg(h, "\n".join(t), opis="Robert Chojnicki. Student IV roku prawa. Buduję narzędzia z pomocą AI.", szeryf=True)
 
 
@@ -193,7 +173,7 @@ def sekcja(numer, nazwa, podpis):
 
 
 def karta(p):
-    w, h = 300, 228
+    w, h = 300, 250
     k = p["kolor"]
     linie = "".join(tekst(24, 132 + i * 19, l, 12.4, TEKST, waga=500) for i, l in enumerate(p["opis"]))
     if p["ikona"]:
@@ -316,8 +296,6 @@ def miasto(kal):
         (tx + d["weekday"], tx, d["weekday"], d["contributionCount"], d["date"])
         for tx, w in enumerate(tygodnie) for d in w["contributionDays"]
     )
-    szyldy_dla = [d["date"] for d in sorted(dni, key=lambda d: -d["contributionCount"])[:6] if d["contributionCount"] > 0]
-    kolory_szyldow = [MOSIADZ, SZALWIA, LUPEK, MOSIADZ, SZALWIA, LUPEK]
 
     for _, tx, ty, n, data in budynki:
         cx, cy = iso(tx + 0.5, ty + 0.5)
@@ -349,22 +327,6 @@ def miasto(kal):
                         ox = cx + 1.6 + kol * (sz - 3.2) / max(1, kolumny - 1) * 0.9
                         oy = cy + bz - 4 - pz * 6 - nachylenie * (ox - cx)
                     t.append(f'<rect x="{ox:.1f}" y="{oy:.1f}" width="1.6" height="2.4" fill="{r.choice([OKNO, OKNO, OKNO2])}" opacity="{0.5 + 0.45 * r.random():.2f}"/>')
-        # szyld na najbardziej pracowitych dniach: płyta wysunięta prostopadle z frontu budynku,
-        # jak szyldy nad ulicami Mong Kok; rama w kolorze akcentu, spokojna poświata
-        if data in szyldy_dla and wys > 40:
-            k = kolory_szyldow[szyldy_dla.index(data)]
-            # punkt mocowania na krawędzi frontowej (wspólnej dla obu ścian)
-            mx, my = cx, cy + bz - wys * 0.62
-            dl, wy = a * 1.15, min(34, wys * 0.32)  # wysięg i wysokość płyty
-            dx, dy = -dl, dl * nachylenie  # kierunek: od budynku w stronę ulicy (wzdłuż ściany lewej odwrotnie)
-            plyta = [(mx - 2, my), (mx - 2 + dx, my + dy), (mx - 2 + dx, my + dy + wy), (mx - 2, my + wy)]
-            t.append(f'<line x1="{mx:.1f}" y1="{my - 3:.1f}" x2="{mx + dx * .9:.1f}" y2="{my + dy * .9 - 3:.1f}" stroke="#3a4360" stroke-width="1"/>')
-            t.append(f'<polygon points="{pts(plyta)}" fill="#0f1422" stroke="{k}" stroke-width="1.2" filter="url(#blask)"/>')
-            for j in range(3):
-                lx0, ly0 = mx - 2 + dx * 0.25, my + wy * (0.3 + j * 0.22) + dy * 0.25
-                lx1, ly1 = mx - 2 + dx * 0.75, my + wy * (0.3 + j * 0.22) + dy * 0.75
-                t.append(f'<line x1="{lx0:.1f}" y1="{ly0:.1f}" x2="{lx1:.1f}" y2="{ly1:.1f}" stroke="{k}" stroke-opacity=".75" stroke-width="1.1"/>')
-
     ostatni = None
     for tx, w in enumerate(tygodnie):
         d0 = dt.date.fromisoformat(w["contributionDays"][0]["date"])
@@ -434,12 +396,12 @@ def rytm(kal):
 
 
 def stopka():
-    h = 70
+    h = 84
     t = [
         f'<rect x="0" y="0" width="{W}" height="{h}" fill="{TLO}"/>',
         f'<line x1="30" y1="20" x2="{W - 30}" y2="20" stroke="{LINIA}"/>',
-        tekst(30, 48, "22°19′ N, 114°10′ E", 11.5, SZARY, klasa="m"),
-        tekst(W - 30, 48, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 11.5, SZARY, anchor="end"),
+        tekst(30, 46, "Kadr w nagłówku: bryły budynków © Rząd SAR Hongkong (Lands Department, portal CSDI), układ ulic © współtwórcy OpenStreetMap", 10.5, SZARY),
+        tekst(30, 66, f"stan na {dt.date.today().day} {MIESIACE_D[dt.date.today().month - 1]} {dt.date.today().year}", 10.5, SZARY),
     ]
     return svg(h, "\n".join(t), opis="Stopka")
 

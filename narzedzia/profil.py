@@ -68,7 +68,7 @@ PROJEKTY = [
         "id": "akitara",
         "nazwa": "Akitara",
         "ikona": None,
-        "opis": ["Studio krótkich animowanych filmów,", "prowadzone we dwóch. Kanał o prawie", "zagranicznym po angielsku. Agenci AI", "piszą i animują, człowiek zatwierdza."],
+        "opis": ["Studio krótkich filmów animowanych,", "prowadzone we dwóch, dla kilku kanałów", "tematycznych. Scenariusz i animację", "tworzą agenci AI, a każdy film przed", "publikacją zatwierdza człowiek."],
         "tagi": "Remotion · TypeScript · agenci AI",
     },
     {
@@ -172,7 +172,7 @@ def sekcja(nazwa):
 
 
 def karta(p):
-    w, h = 300, 250
+    w, h = 300, 266
     linie = "".join(tekst(24, 132 + i * 19, l, 12.4, M.tekst, waga=500) for i, l in enumerate(p["opis"]))
     if p["ikona"]:
         glowa = f'<image x="24" y="28" width="56" height="56" href="{osadz_obraz(p["ikona"])}"/>' + tekst(96, 64, p["nazwa"], 22, None, klasa="f", waga=600)

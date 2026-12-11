@@ -88,6 +88,7 @@
 <g class="slupek" style="animation-delay:0.50s"><polygon points="495.4,126.0 516.0,136.3 516.0,310.3 495.4,300.0" fill="#1269a1"/><polygon points="516.0,136.3 536.6,126.0 536.6,300.0 516.0,310.3" fill="#157ec1"/><polygon points="516.0,115.7 536.6,126.0 516.0,136.3 495.4,126.0" fill="#1996e6"/></g>
 <g class="slupek" style="animation-delay:0.55s"><polygon points="543.4,197.4 564.0,207.7 564.0,310.3 543.4,300.0" fill="#12549a"/><polygon points="564.0,207.7 584.6,197.4 584.6,300.0 564.0,310.3" fill="#1565b9"/><polygon points="564.0,187.1 584.6,197.4 564.0,207.7 543.4,197.4" fill="#1978dc"/></g>
 <g class="slupek" style="animation-delay:0.50s"><polygon points="471.4,180.6 492.0,190.9 492.0,322.3 471.4,312.0" fill="#12549a"/><polygon points="492.0,190.9 512.6,180.6 512.6,312.0 492.0,322.3" fill="#1565b9"/><polygon points="492.0,170.3 512.6,180.6 492.0,190.9 471.4,180.6" fill="#1978dc"/></g>
+<polygon points="540.0,301.7 560.6,312.0 540.0,322.3 519.4,312.0" fill="#1c2f55"/>
 <text x="242" y="243" class="s" font-size="10" fill="#8e9bb3" transform="rotate(26.6 242 243)">Oct</text>
 <text x="338" y="291" class="s" font-size="10" fill="#8e9bb3" transform="rotate(26.6 338 291)">Nov</text>
 <text x="458" y="351" class="s" font-size="10" fill="#8e9bb3" transform="rotate(26.6 458 351)">Dec</text>
